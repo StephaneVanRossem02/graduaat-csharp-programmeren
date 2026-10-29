@@ -18,9 +18,9 @@ const config = {
   // De hoofdsite draait op een custom domain (root, dus baseUrl '/'); forks draaien op
   // <owner>.github.io/graduaat-csharp-programmeren/ en houden daar de repo-naam als baseUrl.
    url: isMainSite ? `https://${CUSTOM_DOMAIN}` : `https://${owner}.github.io`,
-   baseUrl: isMainSite ? '/' : '/graduaat-csharp-programmeren/',
+   //baseUrl: isMainSite ? '/' : '/graduaat-csharp-programmeren/',
   //url: `https://${owner}.github.io`,
-  //baseUrl: '/graduaat-csharp-programmeren/',
+  baseUrl: '/',
 
   organizationName: process.env.GITHUB_REPOSITORY_OWNER || 'VincentVCAP',
   projectName: 'graduaat-csharp-programmeren',
