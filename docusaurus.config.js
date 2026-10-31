@@ -3,8 +3,9 @@ const { themes: prismThemes } = require('prism-react-renderer');
 
 // Custom domain van de hoofdsite. Enkel de hoofdrepo publiceert hierheen.
 const CUSTOM_DOMAIN = 'csharp.programmeren-ap.be';
-const owner = (process.env.GITHUB_REPOSITORY_OWNER || 'VincentVCAP').toLowerCase();
-const isMainSite = owner === 'vincentvcap';
+const MAIN_OWNER = 'ap-graduaat-programmeren';
+const owner = (process.env.GITHUB_REPOSITORY_OWNER || MAIN_OWNER).toLowerCase();
+const isMainSite = owner === MAIN_OWNER;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -14,15 +15,13 @@ const config = {
 
   // Wie de site publiceert wordt uit de omgeving gehaald, zodat een fork vanzelf naar
   // zijn eigen GitHub Pages verwijst in plaats van naar die van de hoofdrepo.
-  // GITHUB_REPOSITORY_OWNER zet GitHub Actions zelf; lokaal valt alles terug op VincentVCAP.
+  // GITHUB_REPOSITORY_OWNER zet GitHub Actions zelf; lokaal valt alles terug op de hoofdrepo.
   // De hoofdsite draait op een custom domain (root, dus baseUrl '/'); forks draaien op
   // <owner>.github.io/graduaat-csharp-programmeren/ en houden daar de repo-naam als baseUrl.
-   url: isMainSite ? `https://${CUSTOM_DOMAIN}` : `https://${owner}.github.io`,
-   //baseUrl: isMainSite ? '/' : '/graduaat-csharp-programmeren/',
-  //url: `https://${owner}.github.io`,
-  baseUrl: '/',
+  url: isMainSite ? `https://${CUSTOM_DOMAIN}` : `https://${owner}.github.io`,
+  baseUrl: isMainSite ? '/' : '/graduaat-csharp-programmeren/',
 
-  organizationName: process.env.GITHUB_REPOSITORY_OWNER || 'VincentVCAP',
+  organizationName: process.env.GITHUB_REPOSITORY_OWNER || MAIN_OWNER,
   projectName: 'graduaat-csharp-programmeren',
 
   onBrokenLinks: 'warn',
@@ -44,9 +43,9 @@ const config = {
     // src/components/OefeningAssistent/config.js).
     oefeningAssistent: {
       // Adres van de Cloudflare Worker die de referentie-oplossing aan de prompt
-      // toevoegt. Volgorde: een expliciete env-var wint altijd; anders krijgt enkel
-      // de test-fork (StephaneVanRossem02) de gedeployede Worker, en blijft de
-      // hoofdsite (Vincent) zonder Worker draaien (null). Op localhost heeft de
+      // toevoegt. Volgorde: een expliciete env-var wint altijd; anders krijgen de
+      // hoofdsite en de test-fork (StephaneVanRossem02) de gedeployede Worker, en
+      // draaien andere forks zonder Worker (null). Op localhost heeft de
       // localStorage-override nog voorrang.
       workerUrl:
         process.env.OEFENING_ASSISTENT_WORKER_URL ||
