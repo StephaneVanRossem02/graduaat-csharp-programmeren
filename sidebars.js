@@ -464,29 +464,53 @@ function korteNaam(tekst) {
   return leesbaar.charAt(0).toUpperCase() + leesbaar.slice(1);
 }
 
-// De oefeningen op een pagina, als links naar hun kop op die pagina.
-function oefeningenOpPagina(id) {
+// De koppen van een pagina, met hun niveau en hun anker zoals Docusaurus het maakt.
+function koppenOpPagina(id) {
   const bestand = bestandVoor(id);
   if (!bestand) return [];
   const slugger = createSlugger();
-  const links = [];
+  const koppen = [];
   let inCode = false;
   for (const regel of fs.readFileSync(bestand, 'utf8').split(/\r?\n/)) {
     if (/^\s*(```|~~~)/.test(regel)) inCode = !inCode;
     const kop = !inCode && regel.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
     if (!kop) continue;
-    const anker = slugger.slug(kopTekst(kop[2]));
-    const tekst = kopTekst(kop[2]).replace(/\s+/g, ' ').trim();
-    if ((kop[1].length === 2 || kop[1].length === 3) && isOefeningKop(tekst)) {
-      links.push({
+    koppen.push({
+      niveau: kop[1].length,
+      tekst: kopTekst(kop[2]).replace(/\s+/g, ' ').trim(),
+      anker: slugger.slug(kopTekst(kop[2])),
+    });
+  }
+  return koppen;
+}
+
+// De oefeningen op een pagina, als links naar hun kop op die pagina.
+function oefeningenOpPagina(id) {
+  return koppenOpPagina(id)
+    .filter(({ niveau, tekst }) => (niveau === 2 || niveau === 3) && isOefeningKop(tekst))
+    .map(({ tekst, anker }) => ({
+      type: 'link',
+      label: korteNaam(tekst),
+      href: `/${id}#${anker}`,
+      className: 'zijbalk-oefening',
+    }));
+}
+
+// Link naar de downloadknop van de modeloplossingen. Die staat onderaan de
+// oefeningenpagina, of bij Testing op de hoofdstukpagina zelf.
+function modeloplossingenLink(ids) {
+  for (const id of ids) {
+    const kop = koppenOpPagina(id).find(({ tekst }) => tekst === 'Modeloplossingen');
+    if (kop) {
+      return {
         type: 'link',
-        label: korteNaam(tekst),
-        href: `/${id}#${anker}`,
-        className: 'zijbalk-oefening',
-      });
+        label: 'Modeloplossingen',
+        href: `/${id}#${kop.anker}`,
+        className: 'zijbalk-oefening zijbalk-modeloplossingen',
+      };
     }
   }
-  return links;
+  return null;
 }
 
 function oefeningenPerHoofdstuk(items) {
@@ -498,7 +522,9 @@ function oefeningenPerHoofdstuk(items) {
       // Een oefeningenpagina: het hoofdstuk opent die pagina, met daaronder elke
       // oefening apart. Meerdere paginas (zoals bij Testing): elke pagina apart.
       const items =
-        paginas.length === 1 ? oefeningenOpPagina(paginas[0]) : paginas;
+        paginas.length === 1 ? oefeningenOpPagina(paginas[0]) : [...paginas];
+      const oplossingen = modeloplossingenLink([...paginas, hoofdstuk.link?.id].filter(Boolean));
+      if (oplossingen) items.push(oplossingen);
       return {
         type: 'category',
         label: hoofdstuk.label,
