@@ -276,6 +276,7 @@ const sidebars = {
         'semester-2-oop/h18-polymorfisme-en-interfaces/polymorfisme',
         'semester-2-oop/h18-polymorfisme-en-interfaces/polymorfisme-praktijk',
         'semester-2-oop/h18-polymorfisme-en-interfaces/interfaces',
+        'semester-2-oop/h18-polymorfisme-en-interfaces/built-in-interfaces',
         'semester-2-oop/h18-polymorfisme-en-interfaces/losse-koppeling',
         'semester-2-oop/h18-polymorfisme-en-interfaces/oefeningen',
       ],

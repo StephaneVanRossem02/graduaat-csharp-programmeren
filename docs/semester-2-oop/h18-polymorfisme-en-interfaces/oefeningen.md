@@ -240,6 +240,68 @@ public void VoegToeLosgekoppeld() {
 
 Merk op dat je maar een heel kleine aanpassing zou moeten doen om `Kalender` uit te breiden met bijvoorbeeld `QualityTime`. Die klasse zou door iemand anders geschreven mogen worden.
 
+## h8-boekenkast
+
+### Functionele analyse
+
+Een bibliotheek wil haar boeken op verschillende manieren kunnen tonen. Standaard worden boeken alfabetisch op titel getoond. Daarnaast wil de bibliothecaris de boeken ook per auteur kunnen bekijken, en van nieuw naar oud.
+
+### Technische analyse
+
+* Maak een klasse `Book` met de properties `Title` (`string`), `Author` (`string`) en `Year` (`int`). Voorzie een constructor die alle drie instelt.
+* Voorzie een `ToString` die een boek toont als `Title - Author (Year)`.
+* Laat `Book` de interface `IComparable<Book>` implementeren, zodat `Sort()` zonder argumenten de boeken **alfabetisch op titel** sorteert.
+* Maak een klasse `BooksByAuthor` die `IComparer<Book>` implementeert. Deze sorteert alfabetisch op auteur. Bij dezelfde auteur wordt alfabetisch op titel gesorteerd.
+* Maak een klasse `BooksNewestFirst` die `IComparer<Book>` implementeert. Deze sorteert op jaar, het nieuwste boek eerst.
+* Schrijf een methode `ShowBookshelf` in de klasse `Polymorfisme` en maak ze oproepbaar via het submenu. Deze methode:
+  * maakt een lijst met de boeken uit de voorbeeldinteractie
+  * vraagt hoe de gebruiker wil sorteren
+  * sorteert de lijst op de gekozen manier en toont alle boeken
+
+### Voorbeeldinteractie
+
+```text
+Hoe wil je de boeken sorteren?
+1. Op titel
+2. Op auteur
+3. Nieuwste eerst
+>1
+A Good Girl's Guide to Murder - Holly Jackson (2019)
+Fourth Wing - Rebecca Yarros (2023)
+It Ends with Us - Colleen Hoover (2016)
+Project Hail Mary - Andy Weir (2021)
+The Hunger Games - Suzanne Collins (2008)
+Verity - Colleen Hoover (2018)
+```
+
+```text
+Hoe wil je de boeken sorteren?
+1. Op titel
+2. Op auteur
+3. Nieuwste eerst
+>2
+Project Hail Mary - Andy Weir (2021)
+It Ends with Us - Colleen Hoover (2016)
+Verity - Colleen Hoover (2018)
+A Good Girl's Guide to Murder - Holly Jackson (2019)
+Fourth Wing - Rebecca Yarros (2023)
+The Hunger Games - Suzanne Collins (2008)
+```
+
+```text
+Hoe wil je de boeken sorteren?
+1. Op titel
+2. Op auteur
+3. Nieuwste eerst
+>3
+Fourth Wing - Rebecca Yarros (2023)
+Project Hail Mary - Andy Weir (2021)
+A Good Girl's Guide to Murder - Holly Jackson (2019)
+Verity - Colleen Hoover (2018)
+It Ends with Us - Colleen Hoover (2016)
+The Hunger Games - Suzanne Collins (2008)
+```
+
 ## H8\_1 SchoolAdmin: sorteren volgens criteria
 
 #### Functionele analyse
