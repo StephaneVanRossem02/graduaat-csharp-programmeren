@@ -1,6 +1,6 @@
 # Eerste voorbeeld: Sum
 
-Visual Studio 2022 voorziet tools om unit tests te maken en deze te automatiseren. We bouwen in enkele stappen een kleine console applicatie in Visual Studio 2022 en maken hier een unit test voor.
+Visual Studio voorziet tools om unit tests te maken en deze te automatiseren. We bouwen in enkele stappen een kleine console applicatie en maken hier een unit test voor.
 
 1\. Maak in Visual Studio een nieuwe console applicatie aan met de naam `TestingCalculator`
 
@@ -25,12 +25,12 @@ namespace TestingCalculator
 
 5\. Klik nu met je rechter muisknop op je solution en klik op Add > New Project…
 
-6\. Selecteer **MSTest Test Project** (voor C#),  klik op Next, kies als project naam **`UnitTesting`** en klik op Next, selecteer .NET 6.0 (of 7.0) en klik op Create
+6\. Selecteer **MSTest Test Project** (voor C#),  klik op Next, kies als project naam **`UnitTesting`** en klik op Next, selecteer de nieuwste .NET-versie (dezelfde als je console applicatie) en klik op Create
 
 ![](/img/img-3231.png)
 
 
-7. We krijgen nu onderstaande klasse:
+7. We krijgen nu onderstaande klasse (in een recente Visual Studio heet ze `Test1` en staat er `sealed` voor `class`; dat maakt niet uit):
 
 ```csharp
 namespace UnitTesting
@@ -51,7 +51,7 @@ namespace UnitTesting
 ![](/img/img-3232.png)
 
 
-9. Wijzig de code zoals in het onderstaande voorbeeld:
+9. Hernoem de klasse naar `CalculatorTest` (en het bestand naar `CalculatorTest.cs`) en wijzig de code zoals in het onderstaande voorbeeld:
 
 ```csharp
 namespace UnitTesting
@@ -78,7 +78,7 @@ namespace UnitTesting
 12\. Deze test faalde omdat in deze test `Assert.Fail()` staat.
 
 13\. We implementeren deze test door onderstaande code toe te voegen. \
-Merk op dat er een `using` is bijgevoegd en vergeet ook niet om de klasse Calculator `public` te maken.
+Merk op dat er een `using` is bijgevoegd en vergeet ook niet om de klasse `Calculator` `public` te maken.
 
 #### Internal
 
@@ -135,7 +135,7 @@ namespace TestingCalculator
 ![](/img/img-3235.png)
 
 
-We kunnen deze test in de toekomst steeds blijven uitvoeren. Als onze applicatie in de toekomst complexer zal worden, zijn we toch zeker dat dit stukje code blijft werken. Als er iemand het + teken per vergissing zou vervangen door een - teken zal deze test falen en weten we dat er een probleem is met deze methode. Uiteraard is het belangrijk om je test parameters zorgvuldig te kiezen en eventueel meerdere test te schrijven voor een methode.
+We kunnen deze test in de toekomst steeds blijven uitvoeren. Als onze applicatie in de toekomst complexer zal worden, zijn we toch zeker dat dit stukje code blijft werken. Als iemand het +-teken per vergissing zou vervangen door een - teken zal deze test falen en weten we dat er een probleem is met deze methode. Uiteraard is het belangrijk om je test parameters zorgvuldig te kiezen en eventueel meerdere tests te schrijven voor een methode.
 
 We kunnen van deze eerste test gebruik maken om te tonen dat een unittest een vast patroon volgt.
 

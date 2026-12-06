@@ -40,6 +40,8 @@ Voer de test uit. Deze geeft:
 
 ![](/img/img-3236.png)
 
+Delen door 0 geeft bij een `double` **geen** exception, maar de waarde `∞` (`double.PositiveInfinity`). We willen dat `Divide` duidelijk laat weten dat delen door 0 niet mag.
+
 
 Voeg code toe aan de methode `Divide` om een exception te werpen als de deler 0 is:
 
@@ -62,18 +64,27 @@ Of een exception correct geworpen wordt, kan je testen op verschillende manieren
 
 #### Gebruik van Assert.Throws
 
-Bij onze testmethode gebruiken we`Throws`  .\
-We gebruiken `() => calculator.Divide(20, 0)` om aan te geven dat we bij deze methode aanroep een Exception verwachten.
+Vervang de testmethode `TestDivideByZero` door onderstaande versie met `Assert.Throws`.
+
+`() => calculator.Divide(20, 0)` is een **lambda expressie**: een stukje code dat je doorgeeft aan `Assert.Throws`, dat het daarna **zelf** uitvoert. Zo kan `Assert.Throws` de exception opvangen. Zou je gewoon `calculator.Divide(20, 0)` schrijven, dan wordt de exception al geworpen nog voor `Assert.Throws` iets kan doen. Meer over lambda's lees je bij [Mocking](./16-mocking.md).
 
 ```csharp
         [TestMethod]
         public void TestDivideByZero()
         {
-                 Assert.Throws<DivideByZeroException>(() => calculator.Divide(20, 0));
+            Assert.Throws<DivideByZeroException>(() => calculator.Divide(20, 0));
         }
 ```
 
-Deze test verloopt wel goed! 
+Deze test verloopt wel goed!
+
+:::info Oudere MSTest-versie?
+`Assert.Throws` bestaat sinds MSTest 3.8. Krijg je een rode kronkellijn, dan gebruik je een oudere versie. Werk het NuGet-pakket MSTest bij, of gebruik `Assert.ThrowsException<DivideByZeroException>(...)`: dat werkt op dezelfde manier.
+
+Op het internet zie je soms nog het attribuut `[ExpectedException(typeof(...))]` boven de testmethode. Dat is verouderd: gebruik `Assert.Throws`.
+:::
+
+`Assert.Throws<T>` slaagt als er een exception van type `T` komt, of van een klasse die van `T` erft. Wil je exact dat ene type, gebruik dan `Assert.ThrowsExactly<T>`.
 
 Om na te gaan of je test wel goed werkt, kan je eerst testen met een deling door 4. Dan krijg je deze melding:
 
@@ -100,11 +111,15 @@ Je kan het werpen van een exception ook nog anders testen; namelijk met een `try
  }
 ```
 
-Deze zal 'failed" geven:
+Deze zal "failed" geven:
 
 ![](/img/img-3238.png)
 
 
 Verander nu de 4 in 0 en die test zal wel slagen.
+
+:::warning Vang nooit `Exception` in zo'n test
+`Assert.Fail` werkt door zelf een exception te werpen (`AssertFailedException`), en die erft van `Exception`. Schrijf je `catch (Exception)`, dan vang je ook je eigen `Assert.Fail` op en slaagt de test **altijd**. Vang daarom enkel het type dat je verwacht.
+:::
 
  

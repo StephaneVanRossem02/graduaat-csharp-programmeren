@@ -22,7 +22,7 @@ namespace PopularClasses
 
 Het zal direct opvallen dat er geen `Program.Main` is. Dit komt omdat een Class Library enkel klassen (en interfaces etc) bevat, maar geen eigen werking naar een console, website of iets anders. Waarom gebruik je ze dan? Je kan hier klassen zetten die je veel gebruikt. Hierna kan je de Class Library koppelen aan andere projecten om toch de klassen binnenin te gebruiken. We hernoemen (rename) Class1 naar `Person` en voegen een property `FirstName` en constructor toe.
 
-Zo kan je in onderstaand voorbeeld `PopularClasses` (Class Library) koppelen (net zoals aan een Test Project) aan `PopularClassesApplication` (Console Application). Je kan daar dan klasse Person gebruiken. Heb je nog een Project dat `Person` wil gebruiken? Dan kan je eenvoudig ook naar daar een dependencie maken.
+Zo kan je in onderstaand voorbeeld `PopularClasses` (Class Library) koppelen (net zoals aan een Test Project) aan `PopularClassesApplication` (Console Application). Je kan daar dan klasse Person gebruiken. Heb je nog een Project dat `Person` wil gebruiken? Dan kan je eenvoudig ook daar een dependency naar maken.
 
 ![](/img/img-3230.png)
 
@@ -51,7 +51,7 @@ namespace PopularClasses //in het Class Library-project
 Let erop dat de klasse Person public moet zijn. [Weet je nog waarom](./5-voorbeeld-sum.md)? 
 
 ```csharp
-using PopularClasses; //<-- belangrijk!
+using PopularClasses; // <-- belangrijk!
 
 namespace PopularClassesApplication //in het Console App-project
 {
@@ -66,5 +66,5 @@ namespace PopularClassesApplication //in het Console App-project
 ```
 
 :::info
-Je wil meestal geen Console.WriteLine()'s etc gebruiken in Class Libraries omdat je niet zeker bent dat je je Library gaat koppelen aan een ConsoleApplicatie. Je kan dit ook rechtstreeks koppelen aan een TestProject of aan WPF Project(grafische UI applicatie). In beide zit geen Console dus zou je een foutmelding krijgen als je Console wil aanroepen.
+Je wil meestal geen `Console.WriteLine()` en `Console.ReadLine()` gebruiken in een Class Library, omdat je niet zeker bent dat je je Library gaat koppelen aan een Console App. Je kan ze ook koppelen aan een testproject of aan een WPF-project (grafische applicatie). Daar is geen consolevenster: wat je met `Console.WriteLine` toont, ziet niemand, en `Console.ReadLine` wacht op invoer die nooit komt. Laat je klassen daarom waarden **teruggeven**, en laat het project dat ze gebruikt beslissen hoe het die toont.
 :::

@@ -12,7 +12,7 @@ Maak volgende testmethoden:
 
 Zoek met behulp van `SearchCourseById` naar de cursus met Id 1. Test of deze methode een object van het type `Course` teruggeeft met behulp van `Assert.IsInstanceOfType`.
 
-**`TestSearchCourseCorrectCours`**
+**`TestSearchCourseCorrectCourse`**
 
 Zoek met behulp van `SearchCourseById` naar de cursus met Id 1. Vergelijk de gevonden cursus met de eerste cursus uit de collectie van alle cursussen. Gebruik hiervoor `Assert.AreSame`.
 

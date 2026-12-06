@@ -6,7 +6,7 @@ hide_table_of_contents: true
 
 ## Oefening Weekend
 
-Maak volgende code in een project:
+Maak een console applicatie met onderstaande code, en een testproject met een project reference en het NuGet-pakket **Moq**.
 
 ```csharp
 public class Greeter
@@ -25,7 +25,7 @@ public class Greeter
         {
             return "Party time...  it's the weekend!";
         }
-        return "Work hard, the weekend is on it's way...";
+        return "Work hard, the weekend is on its way...";
     }
 }
 ```
@@ -53,8 +53,10 @@ Bekijk de code en analyseer wat deze doet. Wat zou er voor problemen kunnen zorg
 
 ### Opdracht 2
 
-Schrijf een unit test om de GetMessage klasse te testen. Je moet dus testen of je steeds de juiste boodschap zal terug krijgen afhankelijk of het een week dag is of niet. Let op, je test moet je op eender welke dag van de week kunnen uitvoeren! 
+Schrijf unit tests om de methode `GetMessage` te testen. Je moet dus testen of je steeds de juiste boodschap zal terug krijgen afhankelijk of het een weekdag is of niet. Let op, je test moet je op eender welke dag van de week kunnen uitvoeren! 
 
 :::info
-Je zal dus gebruik moeten maken van moq om je IDateGetter te mocken.
+Je zal dus gebruik moeten maken van Moq om je `IDateGetter` te mocken. Laat de mock een **vaste datum** teruggeven, bijvoorbeeld `new DateTime(2026, 12, 12)` (een zaterdag).
+
+Let bij het vergelijken op de exacte tekst: in "Party time...  it's the weekend!" staan **twee** spaties na de puntjes.
 :::

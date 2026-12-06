@@ -16,4 +16,8 @@ Maak hier een testmethode **`TestEqualStudent`**:\
 Hierin maak je 2 student-objecten met dezelfde naam en geboortedatum. Test of deze niet gelijk zijn aan elkaar volgens de `Equals`-methode van Student.
 
 Maak hier een testmethode **`TestEqualLecturer`**:\
-Hierin maak je 2 lectoren-objecten met dezelfde naam, geboortedatum en een lege takenlijst. Test of deze niet gelijk zijn aan elkaar volgens de `Equals`-methode van `Lecturer`.
+Hierin maak je 2 `Lecturer`-objecten met dezelfde naam, geboortedatum en een lege takenlijst. Test of deze niet gelijk zijn aan elkaar volgens de `Equals`-methode van `Lecturer`.
+
+Waarom verwachten we "niet gelijk", terwijl naam en geboortedatum dezelfde zijn? Kijk naar je `Equals`: die vergelijkt het **`Id`**, en elk nieuw object krijgt een ander `Id`.
+
+**Extra:** de twee tests hierboven slagen ook als `Equals` gewoon altijd `false` teruggeeft. Schrijf daarom ook een test **`TestEqualSameStudent`** die nagaat dat een student wél gelijk is aan zichzelf.

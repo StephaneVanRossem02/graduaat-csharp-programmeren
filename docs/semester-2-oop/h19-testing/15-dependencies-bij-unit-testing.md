@@ -2,9 +2,9 @@
 
 We bouwen een spel waarbij je een getal moet raden van 1 tot 6 (we werpen een virtuele dobbelsteen). Kan je het getal exact raden dan krijg je 2 punten. Gok je eentje hoger of lager dan krijg je 1 punt. In de andere gevallen krijg je geen punten.
 
-1\. We bouwen in Visual Studio 2022 een nieuwe console applicatie met de naam `UnitTestingDependencies`
+1\. We bouwen in Visual Studio een nieuwe console applicatie met de naam `UnitTestingDependencies`
 
-2\. We hebben een klasse nodig die een willekeurig getal terug kan geven van 1 tot 6. Dit is onze virtuele dobbelsteen. We voege een nieuwe klasse `Die` toe aan ons project en implementeren deze als volgt:
+2\. We hebben een klasse nodig die een willekeurig getal terug kan geven van 1 tot 6. Dit is onze virtuele dobbelsteen. We voegen een nieuwe klasse `Die` toe aan ons project en implementeren deze als volgt:
 
 ```csharp
 public class Die
@@ -24,7 +24,7 @@ public class Die
 
 public class NumberGame
 {
-    private Die die; 
+    private Die die;
     public NumberGame()
     {
         this.die = new Die();
@@ -69,7 +69,7 @@ We hebben nu een werkend programma
 2. Als je eentje hoger of lager gokt geeft de methode 1 terug
 3. Als je fout gokt geeft deze methode 0 terug
 
-6\. We implementeren onze test: Creëer een nieuw test project met de naam `UnitTestingDependencies.Tests` (vergeet niet de referenties toe te voegen). Hernoem de naam van de klasse UnitTest1 door `NumberGameTests`. Vervang de standaard test methode door een test methode  met de naam `RateGuess_Returns_2_When_Guess_Is_Correct`
+6\. We implementeren onze test: Maak een nieuw testproject met de naam `UnitTestingDependencies.Tests` (vergeet de project reference niet). Hernoem de klasse `UnitTest1` naar `NumberGameTests`. Vervang de standaard test methode door een test methode  met de naam `RateGuess_Returns_2_When_Guess_Is_Correct`
 
 7\. We doen nu een poging om deze test te implementeren door onderstaande code toe te voegen:
 
@@ -83,4 +83,4 @@ public void RateGuess_Returns_2_When_Guess_Is_Correct()
 }
 ```
 
-Deze test zal soms werken, als 5 toevallig het juiste getal is. Maar 5 kansen op 6 zal deze test fout lopen. Er is met andere woorden een factor in mijn test die ik zelf niet in de hand heb. `NumberGame` heeft een dependency met Die en deze zal altijd een willekeurig getal teruggeven. We zullen onze code eerst moeten aanpassen om deze degelijk te kunnen testen. We zullen zien dat we hiermee ook de kwaliteit van onze code zullen verbeteren. Als je code niet testbaar is dan is ze in de meeste gevallen ook niet goed.
+Deze test zal soms slagen, als 5 toevallig het juiste getal is. Maar in 5 op de 6 gevallen zal deze test falen. Er is met andere woorden een factor in mijn test die ik zelf niet in de hand heb. `NumberGame` heeft een dependency met Die en deze zal altijd een willekeurig getal teruggeven. We zullen onze code eerst moeten aanpassen om deze degelijk te kunnen testen. We zullen zien dat we hiermee ook de kwaliteit van onze code zullen verbeteren. Als je code niet testbaar is dan is ze in de meeste gevallen ook niet goed.

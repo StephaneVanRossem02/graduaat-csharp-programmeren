@@ -1,6 +1,6 @@
 # Mocking
 
-We bouwen verder op het voorbeeld dat we hebben gezien in het vorige hoofdstuk
+We bouwen verder op het voorbeeld van de vorige pagina ([Dependencies bij Unit Testing](./15-dependencies-bij-unit-testing.md)).
 
 1\. Voeg een nieuwe interface toe met de naam `IDie`
 
@@ -77,7 +77,7 @@ public class Program
 
 6\. Mijn test werkt nu ook niet meer. Hier moet ik aan de `NumberGame` constructor ook een `IDie` meegeven. We zullen hiervoor een nieuwe klasse aanmaken.
 
-Voeg een nieuwe klasse toe en geef deze de naam `DieMock`.
+Voeg in het **testproject** een nieuwe klasse toe en geef deze de naam `DieMock`. We hebben die klasse enkel nodig om te testen.
 
 Deze klasse laten we `IDie` implementeren en moet dus een `Roll` methode hebben. We werken deze als volgt uit:
 
@@ -98,7 +98,7 @@ public class DieMock : IDie
 }
 ```
 
-Deze code lijkt op het eerste zicht misschien een beetje vreemd maar dit is exact wat we nodig hebben. Als ik een nieuwe instance wil maken van deze klasse moet in ik de constructor een getal meegeven. Dit is het resultaat dat de dobbelsteen steeds zal teruggeven.
+Deze code lijkt op het eerste zicht misschien een beetje vreemd maar dit is exact wat we nodig hebben. Als ik een nieuwe instantie van deze klasse wil maken, moet ik in de constructor een getal meegeven. Dit is het resultaat dat de dobbelsteen steeds zal teruggeven.
 
 7\. Ik kan mijn test nu als volgt implementeren:
 
@@ -153,23 +153,23 @@ In het bovenstaande voorbeeld maakten we een `DieMock` klasse. Deze klasse zal d
 7. Klik op OK
 8. De Package is nu toegevoegd aan ons test project
 
-In plaats van onze `DieMock` klasse te gebruiken zullen we nu het Moq framework gebruiken om dit object aan te maken:
+In plaats van onze `DieMock` klasse te gebruiken zullen we nu het Moq framework gebruiken om dit object aan te maken. Zet bovenaan je testklasse **`using Moq;`**.
 
-2\. We werken onze test nu als volg uit:
+2\. We werken onze test nu als volgt uit:
 
 ```csharp
 [TestMethod]
 public void RateGuess_Returns_2_When_Guess_Is_Correct_Moq()
 {
        var die = new Mock<IDie>();
-       die.Setup(x => x.Roll()).Returns(5); //<-- dit is nieuw!
+       die.Setup(x => x.Roll()).Returns(5); // <-- dit is nieuw!
        var numberGame = new NumberGame(die.Object);
        int result = numberGame.RateGuess(5);
        Assert.AreEqual(2, result);
  }
 ```
 
-De gemarkeerde coderegel is wat vreemd gestructureerd. We gebruiken hier voor het eerst een lambda expressie. De structuur van een lambda ziet er als volgt uit `(x => x.iets) of (x  => iets(x)`). Je moet niet x gebruiken, je kan hier eenders welke variabele voor kiezen, maar net zoals we in een for-loop meestal `int i` laten staan, gebruiken we x in lambda expressies. Even een voorbeeld van iets waarmee wel al bekend zijn. We kunnen op List\<T> verschillende methoden aanroepen waaraan we een lambda expressie kunnen meegeven. Hier zie je een voorbeeld van code die hetzelfde doet.
+De gemarkeerde coderegel is wat vreemd gestructureerd. We gebruiken hier voor het eerst een lambda expressie. De structuur van een lambda ziet er als volgt uit: `x => x.Something()` of `x => DoSomething(x)`. Links van de pijl staat de parameter, rechts wat ermee gebeurt. Je moet niet x gebruiken, je kan hier eender welke variabele voor kiezen, maar net zoals we in een for-loop meestal `int i` laten staan, gebruiken we x in lambda expressies. Even een voorbeeld met iets waarmee we al vertrouwd zijn. We kunnen op List\<T> verschillende methoden aanroepen waaraan we een lambda expressie kunnen meegeven. Hier zie je een voorbeeld van code die hetzelfde doet.
 
 ```csharp
 List<int> numbers = new List<int>{ 1, 2, 3, 4, 5 };
@@ -188,7 +188,7 @@ Omdat `die` nu een Mock variabele is kunnen we `Setup` aanroepen. Deze methode v
 ![](/img/img-3239.png)
 
 
-Als we er een punt achter zetten zien we dat we alle methoden van Die te zie krijgen. 
+Als we er een punt achter zetten, zien we alle methoden van `IDie`. Let op: geef aan `NumberGame` **`die.Object`** mee, niet `die` zelf. `die` is de mock die je instelt (type `Mock<IDie>`), `die.Object` is de nep-dobbelsteen zelf.
 
 ![](/img/img-3240.png)
 
@@ -213,7 +213,9 @@ public void Roll_Method_Rolls_The_Die_Exactly_Once()
 }
 ```
 
-`Verify` zorgt ervoor of onze `Roll` methode wordt uitgevoerd. Je kan als extra parameter meegeven of dit verschillende keren gebeurt of (minstens) 1 keer.
+`Verify` controleert of onze `Roll`-methode werd uitgevoerd. Je kan als extra parameter meegeven of dit verschillende keren gebeurt of (minstens) 1 keer.
+
+Merk op dat er in deze test geen `Setup` staat. Dan geeft `Roll()` gewoon de standaardwaarde van een `int` terug: `0`.
 
 ![](/img/img-3242.png)
 
@@ -232,6 +234,6 @@ Je kan nog zoveel meer doen met Moq dan wat we hier laten zien (bvb in je Setup 
 :::
 
 ```csharp
-//Exception voorbeeld
+// exception voorbeeld
 die.Setup(x => x.Roll()).Throws(new Exception());
 ```

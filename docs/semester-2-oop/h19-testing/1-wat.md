@@ -4,28 +4,21 @@ Een unit test is een stuk code (meestal een methode), die een ander stuk code aa
 
 **Unit Testing** is:
 
-• Testen van je code op het laagste niveau (bijvoorbeeld een methode)
+* testen van je code op het laagste niveau (bijvoorbeeld een methode)
+* testen van de kleinst testbare delen van de applicatie
+* een "unit" kan zijn:
+  * een methode (functie)
+  * een klasse, of een deel van een klasse
 
-• Testen van de kleinst testbare delen van de applicatie
+Naast unit testing bestaan er nog andere soorten tests:
 
-• Een “unit” kan zijn:
+| Soort | Wat test je? |
+|---|---|
+| **Unit testing** | één methode of klasse apart |
+| **Integration testing** | een aantal klassen **samen** |
+| **System testing** | de **volledige** applicatie |
+| **Acceptance testing** | of het systeem geschikt is om te worden gebruikt door de **gebruikers** |
 
-     • een methode (functie)
-
-     • een klasse, of een deel van een klasse
-
-Naast Unit Testing is er ook nog
-
-• **Integration testing**
-
-     \= testen van een aantal klassen tezamen
-
-• **System Testing** 
-
-     \= testen van de volledige applicatie
-
-• **Acceptance testing**
-
-     \= verificatie van de geschiktheid van het systeem om te worden gebruikt door de gebruikers. 
+In deze cursus schrijven we enkel **unit tests**.
 
 ![](/img/img-3251.png)
