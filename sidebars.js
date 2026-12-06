@@ -293,6 +293,7 @@ const sidebars = {
         'semester-2-oop/h19-testing/voorbeeld-sum',
         'semester-2-oop/h19-testing/assert',
         'semester-2-oop/h19-testing/oefening-even-of-oneven-getal',
+        'semester-2-oop/h19-testing/oefening-geslaagd-of-niet',
         'semester-2-oop/h19-testing/testinitialize-en-datarows',
         'semester-2-oop/h19-testing/oefening-bmi',
         'semester-2-oop/h19-testing/exception-testing',
