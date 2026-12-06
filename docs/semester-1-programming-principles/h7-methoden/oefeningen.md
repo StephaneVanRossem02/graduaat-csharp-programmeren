@@ -96,13 +96,33 @@ Zoals boven, met de vermelde aanpassingen (afronding tot 1 cijfer na de komma en
 
 Schrijf een programma dat op basis van je voornaam, naam en het feit of je al dan niet een student bent een AP e-mailadres genereert. Het e-mailadres moet uit allemaal kleine letters bestaan en moet een geldig e-mailadres zijn.
 
-Je mag geen String methodes gebruiken maar je schrijft je eigen methodes. Als aanzet is de methode StringToLower al uitgewerkt.
+Je mag geen String methodes gebruiken maar je schrijft je eigen methodes. Als aanzet is de methode StringToLower al uitgewerkt bij Technische analyse.
 
 **Uitbreiding**: kijk of voor al je lectoren en medestudenten het gegenereerde e-mailadres geldig is. Pas eventueel je code aan indien niet.
 
 #### Technische analyse
+Maak een methode `StringTrim` die een `string text` als parameter binnen krijgt en een nieuwe string teruggeeft. De spaties moeten uit de nieuwe string verwijderd zijn.
 
-Je kan eventueel volgende flowchart gebruiken:
+Maak een methode `MakeDomain` die een `bool isStudent` binnenkrijgt en een string teruggeeft. Op basis van isStudent geeft je ofwel `@student.ap.be` of `@ap.be` terug
+
+Maak `StringToLower` aan met deze code:
+```csharp
+  public static string StringToLower(string text)
+        {
+            string convertedText = "";
+            int character = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                character = Convert.ToInt32(text[i]);
+                if (character >= Convert.ToInt32('A') && character <= Convert.ToInt32('Z'))
+                {
+                    character = character + 32;
+                }
+                convertedText = convertedText + Convert.ToChar(character);
+            }
+            return convertedText;
+        }
+```
 
 
 
