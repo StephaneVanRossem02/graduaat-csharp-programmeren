@@ -1938,7 +1938,7 @@ Semester 1 · Basis Programmeren
 <h1>Zeeslag ⚓</h1>
 
 </section>
-<section id="zeeslag-zo-speel-je" class="slide level2 zeeslag-start" data-seconds="20" data-place-seconds="40">
+<section id="zeeslag-zo-speel-je" class="slide level2 zeeslag-start" data-seconds="30" data-place-seconds="40">
 <h2>Zeeslag: zo speel je ⚓</h2>
 <table class="caption-top">
 <colgroup>
@@ -1957,12 +1957,12 @@ Semester 1 · Basis Programmeren
 <td><code>zee[rij, kolom] = 1</code></td>
 </tr>
 <tr class="even">
-<td><strong>2. Vuur</strong> elke ronde één schot: kies rij en kolom</td>
+<td><strong>2. Vuur</strong> elke ronde 2 schoten: kies telkens rij en kolom</td>
 <td><code>zee[rij, kolom] == 1</code>? Raak!</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Raak</strong> +10 · <strong>schip laten zinken</strong> +25 · <strong>nog een schip dat drijft op het einde</strong>: je wint, +50</p>
+<p><strong>Raak</strong> +10 per schot · <strong>schip laten zinken</strong> +25 · <strong>nog een schip dat drijft op het einde</strong>: je wint, +50</p>
 <p>Je eigen twee schepen gezonken? Je schiet verder voor punten.</p>
 <p><span class="zs-start">Zeeslag starten</span></p>
 <div class="mop">
@@ -4730,7 +4730,7 @@ Semester 1 · Basis Programmeren
 
       Zeeslag (H9, 2D-arrays): iedereen tegen iedereen op één grote zee.
 
-      Eerst legt elke student geheim twee schepen, daarna vuurt iedereen per ronde één schot zee[rij, kolom].
+      Eerst legt elke student geheim twee schepen, daarna vuurt iedereen per ronde twee schoten zee[rij, kolom].
 
       Elke speler legt twee schepen (3 en 2 vakjes). Zijn ze allebei gezonken, dan kan je niet meer winnen maar schiet je verder voor punten.
 
@@ -5444,7 +5444,7 @@ Semester 1 · Basis Programmeren
 
         setView("plan");
 
-        var parts = layout(["Ronde " + round + " van " + message.maxRounds + ": ", "vuur op je gsm één schot zee[rij, kolom]"], message.seconds);
+        var parts = layout(["Ronde " + round + " van " + message.maxRounds + ": ", "vuur op je gsm twee schoten zee[rij, kolom]"], message.seconds);
 
         parts.side.appendChild(el("h4", "", sea.afloat + " van " + sea.total + " spelers hebben nog een schip"));
 

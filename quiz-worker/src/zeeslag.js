@@ -5,6 +5,7 @@ import {
   MAX_ROUNDS,
   POINTS,
   SHIPS,
+  SHOTS,
   afloat,
   boatCells,
   fleetProblem,
@@ -18,7 +19,7 @@ import {
 
 // Zeeslag (Basis Programmeren, H9 2D-arrays): iedereen tegen iedereen op één grote zee.
 // Eerst legt elke student geheim twee schepen (3 en 2 vakjes). Daarna vuurt iedereen per ronde
-// tegelijk één schot zee[rij, kolom]. Zijn beide schepen gezonken, dan kan je niet meer winnen,
+// tegelijk twee schoten zee[rij, kolom]. Zijn beide schepen gezonken, dan kan je niet meer winnen,
 // maar je schiet verder voor punten. Wie op het einde nog een schip heeft dat drijft, wint.
 
 const END_REASON = "De zeeslag is gesloten";
@@ -214,6 +215,7 @@ export class BattleRoom extends DurableObject {
       sea: this.publicSea(),
       me: this.myShip(id),
       choice: room.choices[id] || null,
+      shotsPerRound: SHOTS,
       points: POINTS,
     };
   }
@@ -349,13 +351,22 @@ export class BattleRoom extends DurableObject {
       if (!ship || room.phase !== "plan" || Date.now() > room.deadline + 1500) {
         return;
       }
-      const r = Number(message.r);
-      const c = Number(message.c);
-      if (message.r === null || message.c === null || !Number.isInteger(r) || !Number.isInteger(c) || r < 0 || c < 0 || r >= room.rows || c >= room.cols) {
-        room.choices[id] = { r: null, c: null, ready: false };
-      } else {
-        room.choices[id] = { r, c, ready: message.ready === true };
+      // Per schot { r, c } of null zolang het nog niet gekozen is. Twee keer hetzelfde vakje telt één keer.
+      const list = Array.isArray(message.shots) ? message.shots : [];
+      const seen = new Set();
+      const shots = [];
+      for (let i = 0; i < SHOTS; i++) {
+        const p = list[i];
+        const r = p && p.r !== null ? Number(p.r) : NaN;
+        const c = p && p.c !== null ? Number(p.c) : NaN;
+        const ok = Number.isInteger(r) && Number.isInteger(c) && r >= 0 && c >= 0 && r < room.rows && c < room.cols && !seen.has(r + "," + c);
+        if (ok) {
+          seen.add(r + "," + c);
+        }
+        shots.push(ok ? { r, c } : null);
       }
+      const any = shots.some(Boolean);
+      room.choices[id] = { shots, ready: any && message.ready === true };
       await this.save();
       this.toHosts(this.progress());
     }
@@ -384,6 +395,48 @@ export class BattleRoom extends DurableObject {
     room.deadline = Date.now() + room.seconds * 1000;
   }
 
+  // De ronde afronden: fase "done" en elke speler krijgt zijn resultaat.
+  async finishRound() {
+    const room = this.room;
+    if (room.phase !== "reveal") {
+      return;
+    }
+    room.phase = "done";
+    await this.save();
+    const ranking = this.ranking();
+    const rankOf = new Map(ranking.map((entry, index) => [entry.id, index + 1]));
+    const nameOf = (id) => (room.players[id] ? room.players[id].name : "?");
+    // Wie deze ronde zonk, hoort ook van wie.
+    const sunkBy = {};
+    for (const [shooter, result] of Object.entries(room.results || {})) {
+      for (const victim of result.sank || []) {
+        (sunkBy[victim.id] = sunkBy[victim.id] || []).push(nameOf(shooter));
+      }
+    }
+    this.toPlayers((id) => {
+      const fleet = room.ships[id];
+      if (!fleet) {
+        return null;
+      }
+      return {
+        type: "roundResult",
+        round: room.round,
+        result: (room.results && room.results[id]) || null,
+        sank: ((room.results && room.results[id] && room.results[id].sank) || []).map((victim) => ({ name: nameOf(victim.id), len: victim.len })),
+        sunk: fleet.sunk,
+        sunkNow: fleet.sunk && fleet.sunkRound === room.round,
+        lostNow: fleet.boats.filter((boat) => boat.sunk && boat.sunkRound === room.round).map((boat) => boat.len),
+        sunkBy: sunkBy[id] || [],
+        me: this.myShip(id),
+        score: room.players[id].score,
+        rank: rankOf.get(id),
+        total: ranking.length,
+        finished: room.finished,
+        won: room.winners.includes(id),
+      };
+    });
+  }
+
   async onHost(ws, message) {
     const room = this.room;
 
@@ -393,7 +446,12 @@ export class BattleRoom extends DurableObject {
     }
 
     if (message.type === "start") {
-      if (room.phase === "place" || room.phase === "plan" || room.phase === "reveal") {
+      if (room.phase === "reveal") {
+        // De host verloor tijdens de onthulling de verbinding en staat terug in de lobby:
+        // eerst de ronde afronden (resultaten naar de gsm's), dan gewoon verder.
+        await this.finishRound();
+      }
+      if (room.phase === "place" || room.phase === "plan") {
         return;
       }
       room.seconds = Math.min(120, Math.max(10, Number(message.seconds) || 20));
@@ -447,8 +505,9 @@ export class BattleRoom extends DurableObject {
       const before = room.shots.map((row) => row.slice());
       const complete = {};
       for (const [id, choice] of Object.entries(room.choices)) {
-        if (choice && choice.r !== null) {
-          complete[id] = choice;
+        const list = choice && Array.isArray(choice.shots) ? choice.shots.filter(Boolean) : [];
+        if (list.length) {
+          complete[id] = list;
         }
       }
       // Ook wie niet koos, krijgt een (leeg) resultaat, gezonken of niet.
@@ -506,43 +565,7 @@ export class BattleRoom extends DurableObject {
     }
 
     if (message.type === "finish") {
-      if (room.phase !== "reveal") {
-        return;
-      }
-      room.phase = "done";
-      await this.save();
-      const ranking = this.ranking();
-      const rankOf = new Map(ranking.map((entry, index) => [entry.id, index + 1]));
-      const nameOf = (id) => (room.players[id] ? room.players[id].name : "?");
-      // Wie deze ronde zonk, hoort ook van wie.
-      const sunkBy = {};
-      for (const [shooter, result] of Object.entries(room.results || {})) {
-        for (const victim of result.sank || []) {
-          (sunkBy[victim.id] = sunkBy[victim.id] || []).push(nameOf(shooter));
-        }
-      }
-      this.toPlayers((id) => {
-        const fleet = room.ships[id];
-        if (!fleet) {
-          return null;
-        }
-        return {
-          type: "roundResult",
-          round: room.round,
-          result: (room.results && room.results[id]) || null,
-          sank: ((room.results && room.results[id] && room.results[id].sank) || []).map((victim) => ({ name: nameOf(victim.id), len: victim.len })),
-          sunk: fleet.sunk,
-          sunkNow: fleet.sunk && fleet.sunkRound === room.round,
-          lostNow: fleet.boats.filter((boat) => boat.sunk && boat.sunkRound === room.round).map((boat) => boat.len),
-          sunkBy: sunkBy[id] || [],
-          me: this.myShip(id),
-          score: room.players[id].score,
-          rank: rankOf.get(id),
-          total: ranking.length,
-          finished: room.finished,
-          won: room.winners.includes(id),
-        };
-      });
+      await this.finishRound();
       return;
     }
 

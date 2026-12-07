@@ -50,6 +50,6 @@ Een nieuw spel aankoppelen vraagt vijf dingen:
 
 ## Kalibreren
 
-Spelregels met kans (grootte van het veld, aantal rondes, punten) eerst met simulaties instellen, niet op gevoel: `node tools/zeeslag-kalibratie.mjs 12 6,7,8`. Doel bij Zeeslag: meestal 0 of 1 winnaar, het spel eindigt binnen de rondes. Zet de uitkomst als commentaar bij de constante in `<spel>-sim.js`.
+Spelregels met kans (grootte van het veld, aantal rondes, punten) eerst met simulaties instellen, niet op gevoel: `node tools/zeeslag-kalibratie.mjs 12 10,12,14`. Doel bij Zeeslag: meestal 0 of 1 winnaar, het spel eindigt binnen de rondes. Zet de uitkomst als commentaar bij de constante in `<spel>-sim.js`.
 
 Deployen: `npx wrangler deploy` in deze map. Controleer daarna de live pagina.

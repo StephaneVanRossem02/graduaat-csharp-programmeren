@@ -2,6 +2,7 @@
 //
 // Eén grote zee voor iedereen, als 2D-array zoals in de les: zee[rij][kolom].
 // Elke speler heeft een vloot van twee schepen (SHIPS: 3 en 2 vakjes), horizontaal of verticaal.
+// Elke ronde vuurt iedereen SHOTS schoten, op verschillende vakjes.
 // Je eigen schepen mogen elkaar niet overlappen. Die van verschillende spelers wel:
 // anders zou "daar ligt al een schip" verraden waar iemand ligt.
 // Zijn beide schepen gezonken, dan kan je niet meer winnen, maar je blijft schieten voor punten.
@@ -12,9 +13,11 @@
 //   boot         { r, c, dir: "h" | "v", len, hits: [false, ...], sunk: false, sunkRound }
 
 export const SHIPS = [3, 2];
+export const SHOTS = 2;
 export const MAX_ROUNDS = 12;
 export const MAX_PLAYERS = 200;
-export const CELLS_PER_PLAYER = 7;
+export const CELLS_PER_PLAYER = 12;
+export const MIN_CELLS = 140;
 
 export const SEA = 0;
 export const MISS = 1;
@@ -30,10 +33,12 @@ export function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-// Hoe groter de klas, hoe groter de zee: CELLS_PER_PLAYER vakjes per speler.
-// Uit simulaties (twee schepen, 12 rondes): zo blijft er meestal 0 of 1 vloot over, bij 30+ spelers soms 2 of 3.
+// Hoe groter de klas, hoe groter de zee: CELLS_PER_PLAYER vakjes per speler, minstens MIN_CELLS.
+// Uit simulaties (twee schepen, twee schoten per ronde, 12 rondes, 200 spelen per klasgrootte):
+//   8 spelers 10x14: gemiddeld 1,2 overlevers · 12 spelers 10x15: 0,6 · 16 spelers 12x16: 0,6
+//   20 spelers 13x19: 0,6 · 25 spelers 15x20: 0,7 · 30 spelers 15x20: 0,4 (meestal 0 of 1 winnaar).
 export function seaSize(players, perPlayer = CELLS_PER_PLAYER) {
-  const cells = clamp(players * perPlayer, 48, 300);
+  const cells = clamp(players * perPlayer, MIN_CELLS, 300);
   const rows = clamp(Math.round(Math.sqrt(cells * 0.75)), 6, 15);
   const cols = clamp(Math.ceil(cells / rows), 8, 20);
   return { rows, cols };
@@ -115,36 +120,44 @@ export function ownsCell(fleet, r, c) {
 }
 
 // Eén ronde: alle schoten tellen tegelijk.
-// shots: de publieke zee. ships: { id: vloot }. choices: { id: { r, c } } van alle spelers met een vloot, ook gezonken.
-// Een schot op je eigen schip of op een vakje dat al beschoten is, telt niet.
-// Geeft { results, cells, sunk, out } terug: sunk per gezonken schip, out de spelers die nu helemaal gezonken zijn.
+// shots: de publieke zee. ships: { id: vloot }. choices: { id: [{ r, c }, ...] } (hoogstens SHOTS) van alle spelers met een vloot, ook gezonken.
+// Een schot op je eigen schip, op een vakje dat al beschoten is, of twee keer op hetzelfde vakje, telt niet.
+// Geeft { results, cells, sunk, out } terug. results[id] = { shots: [{ r, c, outcome, points }], points, sank }.
+// sunk per gezonken schip, out de spelers die nu helemaal gezonken zijn.
 export function resolveRound(shots, ships, choices, round) {
   const rows = shots.length;
   const cols = shots[0].length;
   const byCell = new Map();
-  for (const [id, choice] of Object.entries(choices)) {
+  for (const [id, list] of Object.entries(choices)) {
     const fleet = ships[id];
-    if (!fleet || !choice) {
+    if (!fleet || !Array.isArray(list)) {
       continue;
     }
-    const { r, c } = choice;
-    if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || c < 0 || r >= rows || c >= cols) {
-      continue;
+    const mine = new Set();
+    for (const choice of list.slice(0, SHOTS)) {
+      if (!choice) {
+        continue;
+      }
+      const { r, c } = choice;
+      if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || c < 0 || r >= rows || c >= cols) {
+        continue;
+      }
+      const key = r * cols + c;
+      if (shots[r][c] !== SEA || ownsCell(fleet, r, c) || mine.has(key)) {
+        continue;
+      }
+      mine.add(key);
+      if (!byCell.has(key)) {
+        byCell.set(key, { r, c, shooters: [] });
+      }
+      byCell.get(key).shooters.push(id);
     }
-    if (shots[r][c] !== SEA || ownsCell(fleet, r, c)) {
-      continue;
-    }
-    const key = r * cols + c;
-    if (!byCell.has(key)) {
-      byCell.set(key, { r, c, shooters: [] });
-    }
-    byCell.get(key).shooters.push(id);
   }
 
   const results = {};
   for (const id of Object.keys(choices)) {
     if (ships[id]) {
-      results[id] = { r: null, c: null, outcome: "none", points: 0, sank: [] };
+      results[id] = { shots: [], points: 0, sank: [] };
     }
   }
 
@@ -169,13 +182,9 @@ export function resolveRound(shots, ships, choices, round) {
     const hit = owners.size > 0;
     shots[cell.r][cell.c] = hit ? HIT : MISS;
     for (const id of cell.shooters) {
-      results[id] = {
-        r: cell.r,
-        c: cell.c,
-        outcome: hit ? (cell.shooters.length > 1 ? "hitShared" : "hit") : "miss",
-        points: hit ? (cell.shooters.length > 1 ? POINTS.hitShared : POINTS.hit) : 0,
-        sank: [],
-      };
+      const points = hit ? (cell.shooters.length > 1 ? POINTS.hitShared : POINTS.hit) : 0;
+      results[id].shots.push({ r: cell.r, c: cell.c, outcome: hit ? (cell.shooters.length > 1 ? "hitShared" : "hit") : "miss", points });
+      results[id].points += points;
     }
     cells.push({ r: cell.r, c: cell.c, hit, shooters: cell.shooters, owners: [...owners] });
   }

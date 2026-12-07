@@ -1,7 +1,7 @@
 // Kalibratie van Zeeslag: speelt per klasgrootte 200 spelen met de echte spelregels (src/zeeslag-sim.js)
 // en toont hoeveel spelers er op het einde nog een schip hebben.
 // Gebruik: node tools/zeeslag-kalibratie.mjs [rondes] [vakjes-per-speler,...]
-//   bv.    node tools/zeeslag-kalibratie.mjs 12 6,7,8
+//   bv.    node tools/zeeslag-kalibratie.mjs 12 10,12,14
 // Doel: meestal 0 of 1 overlever, bij grote klassen soms 2 of 3. Te veel overlevers: kleinere zee of meer rondes.
 //
 // De bots spelen een beetje slim: in 70% van de gevallen schieten ze naast een treffer, anders willekeurig.
@@ -48,9 +48,11 @@ function game(players, per) {
           }
         }));
       }
-      if (pool.length) {
-        const [r, c] = pool[Math.floor(Math.random() * pool.length)];
-        choices[id] = { r, c };
+      // SHOTS verschillende vakjes uit de pool.
+      choices[id] = [];
+      for (let k = 0; k < s.SHOTS && pool.length; k++) {
+        const [r, c] = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        choices[id].push({ r, c });
       }
     }
     s.resolveRound(shots, ships, choices, round);
