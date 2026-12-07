@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Red team tegen Blue team</title>
+<style>
+  :root {
+    --ink: #1c1e21;
+    --ink2: #2b2e33;
+    --muted: #4a5058;
+    --line: #e4e6e9;
+    --panel: #f4f5f6;
+    --red: #c0392b;
+    --red-dk: #a23022;
+    --red-soft: #faeae8;
+    --blue: #2463a6;
+    --blue-dk: #1b4c80;
+    --blue-soft: #e8f0f9;
+    --team: var(--ink);
+    --team-dk: var(--ink);
+    --team-soft: var(--panel);
+  }
+  body.red { --team: var(--red); --team-dk: var(--red-dk); --team-soft: var(--red-soft); }
+  body.blue { --team: var(--blue); --team-dk: var(--blue-dk); --team-soft: var(--blue-soft); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Calibri, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 17px;
+    color: #33373c;
+    background: #ffffff;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  h1, h2 { font-family: Cambria, Georgia, "Times New Roman", serif; color: var(--ink); }
+  header {
+    background: var(--team);
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  header .who svg { width: 26px; height: 26px; flex: none; }
+  header .kicker { color: #ffffff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+  header .naam { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .score { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .stand {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: var(--ink);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .stand[hidden] { display: none; }
+  .stand span { padding: 6px 12px; }
+  .stand .r { color: #f09c90; }
+  .stand .b { color: #9cc3ec; text-align: right; }
+  .stand .getal { font-size: 1.05rem; letter-spacing: 0; font-variant-numeric: tabular-nums; color: #ffffff; }
+  main { padding: 14px 16px 22px; max-width: 560px; margin: 0 auto; }
+  .screen[hidden] { display: none; }
+  h1 { font-size: 1.45rem; margin: 6px 0 12px; }
+  h2 { font-size: 1.15rem; margin: 2px 0 6px; }
+  p { line-height: 1.45; }
+  label { display: block; font-weight: 700; margin: 16px 0 6px; color: var(--ink); }
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.2rem;
+    padding: 12px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  input:focus { outline: none; border-color: var(--red); }
+  #code { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; }
+  button { font: inherit; -webkit-tap-highlight-color: transparent; }
+  button.groot {
+    width: 100%;
+    margin-top: 14px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--team);
+    color: #ffffff;
+  }
+  #join button.groot { background: var(--red); }
+  button.groot.terug { background: #ffffff; color: var(--team-dk); border: 2px solid var(--team); }
+  button.groot:disabled { opacity: 0.4; }
+  button.link { background: none; border: 0; color: var(--muted); text-decoration: underline; margin-top: 18px; padding: 0; }
+  .melding { color: var(--red); font-weight: 700; min-height: 1.4em; }
+  .klein { color: var(--muted); font-size: 0.92rem; }
+  .kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--team-dk); margin: 0; }
+  .teamkaart {
+    margin: 18px 0 10px;
+    border-radius: 14px;
+    background: var(--team);
+    color: #ffffff;
+    padding: 22px 18px;
+    text-align: center;
+  }
+  .teamkaart svg { width: 64px; height: 64px; }
+  .teamkaart .teamnaam { font-family: Cambria, Georgia, serif; font-size: 2rem; font-weight: 700; margin: 6px 0 2px; }
+  .teamkaart .rol { font-size: 1.05rem; opacity: 0.95; }
+  .wachttekst { text-align: center; }
+  .wachttekst h2 { margin-top: 6px; }
+  .stappen { list-style: none; padding: 0; margin: 14px 0 6px; text-align: left; counter-reset: stap; }
+  .stappen li { position: relative; padding: 10px 12px 10px 46px; margin-bottom: 8px; background: var(--panel); border-radius: 10px; line-height: 1.35; color: var(--ink); }
+  .stappen li::before { counter-increment: stap; content: counter(stap); position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; background: var(--team); color: #ffffff; font-weight: 700; font-size: 0.9rem; display: grid; place-items: center; }
+  .stappen[hidden] { display: none; }
+  .kop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .klok {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--team-soft);
+    color: var(--team-dk);
+    border-radius: 999px;
+    padding: 3px 12px;
+    white-space: nowrap;
+  }
+  .opdracht {
+    border-left: 5px solid var(--team);
+    background: var(--team-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 9px 12px;
+    margin: 8px 0 10px;
+    color: var(--ink);
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+  .opdracht b { color: var(--team-dk); }
+  pre.code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    background: #ffffff;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    color: #1e1e1e;
+    padding: 10px 12px;
+    margin: 0 0 12px;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .kw { color: #0000ff; }
+  .st { color: #a31515; }
+  .cm { color: #008000; }
+  .ty { color: #2b91af; }
+  .keuzes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .keuzes button {
+    text-align: left;
+    padding: 10px 11px;
+    border-radius: 10px;
+    border: 2px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    min-height: 4.1em;
+  }
+  .keuzes button b { display: block; font-size: 1rem; line-height: 1.2; }
+  .keuzes button small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 3px; line-height: 1.2; }
+  .keuzes button.aan { border-color: var(--team); background: var(--team); color: #ffffff; }
+  .keuzes button.aan small { color: #ffffff; opacity: 0.85; }
+  .keuzes button:disabled { opacity: 0.4; }
+  .keuzes button.aan:disabled { opacity: 1; }
+  .teller { margin: 10px 0 0; font-size: 0.95rem; color: var(--muted); text-align: center; }
+  .uitslag {
+    margin: 16px 0 14px;
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+    color: #ffffff;
+    background: var(--ink2);
+  }
+  .uitslag.goed { background: var(--team); }
+  .uitslag .titel { font-family: Cambria, Georgia, serif; font-size: 1.8rem; font-weight: 700; }
+  .uitslag .punten { font-size: 1.1rem; margin-top: 4px; }
+  ul.details { list-style: none; padding: 0; margin: 0 0 14px; }
+  ul.details li { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; background: var(--panel); border-left: 5px solid #9aa0a6; }
+  ul.details li.goed { border-left-color: #2e7d4f; }
+  ul.details li.fout { border-left-color: var(--red); }
+  ul.details b { display: block; margin-bottom: 3px; color: var(--ink); }
+  ul.details span { font-size: 0.92rem; line-height: 1.4; }
+  ol.top { padding-left: 0; list-style: none; margin: 0; }
+  ol.top li { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+  ol.top li .naam { display: flex; align-items: center; gap: 8px; }
+  ol.top li .naam i { width: 10px; height: 22px; border-radius: 3px; display: inline-block; }
+  ol.top li span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .midden { text-align: center; padding-top: 8vh; }
+</style>
+</head>
+<body>
+<header>
+  <div class="who">
+    <span id="kop-icoon"></span>
+    <div>
+      <div class="kicker" id="kop-team">Les 9 · Secure Coding</div>
+      <div class="naam" id="kop-naam">Red team tegen Blue team</div>
+    </div>
+  </div>
+  <span class="score" id="kop-score"></span>
+</header>
+<div class="stand" id="stand" hidden>
+  <span class="r">Red <span class="getal" id="stand-r">0</span></span>
+  <span>ronde <span id="stand-ronde">0</span></span>
+  <span class="b"><span class="getal" id="stand-b">0</span> Blue</span>
+</div>
+<main>
+  <section class="screen" id="join">
+    <p class="kicker" style="color:#a23022">Testing &amp; Security · Les 9</p>
+    <h1>Red team tegen Blue team</h1>
+    <p class="klein">Red team valt ShopWave aan, Blue team verdedigt. Je team krijg je zodra je binnen bent.</p>
+    <form id="join-form" autocomplete="off">
+      <label for="code">Code op het scherm</label>
+      <input id="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" required>
+      <label for="name">Je bijnaam</label>
+      <input id="name" maxlength="16" spellcheck="false" required>
+      <p class="klein">Gebruik een bijnaam, niet je echte naam. Iedereen ziet hem op het scherm.</p>
+      <p class="melding" id="join-melding"></p>
+      <button class="groot" type="submit">Doe mee</button>
+    </form>
+  </section>
+
+  <section class="screen" id="wait" hidden>
+    <div class="teamkaart" id="wait-kaart"></div>
+    <div class="wachttekst">
+      <h2 id="wait-titel">Je zit erin</h2>
+      <p id="wait-tekst">Kijk naar het scherm. Zodra de ronde start, kies je hier.</p>
+      <ol class="stappen" id="wait-stappen" hidden></ol>
+      <button class="link" type="button" id="andere-naam">Andere bijnaam of code</button>
+    </div>
+  </section>
+
+  <section class="screen" id="plan" hidden>
+    <div class="kop">
+      <div>
+        <p class="kicker" id="plan-ronde">Ronde 1</p>
+        <h2 id="plan-titel"></h2>
+      </div>
+      <span class="klok" id="klok"></span>
+    </div>
+    <div class="opdracht" id="opdracht"></div>
+    <pre class="code" id="plan-code"></pre>
+    <div class="keuzes" id="keuzes"></div>
+    <p class="teller" id="teller"></p>
+    <button class="groot" type="button" id="klaar">Klaar</button>
+  </section>
+
+  <section class="screen" id="result" hidden>
+    <p class="kicker" id="r-ronde"></p>
+    <div class="uitslag" id="r-uitslag">
+      <div class="titel" id="r-titel"></div>
+      <div class="punten" id="r-punten"></div>
+    </div>
+    <ul class="details" id="r-lijst"></ul>
+    <p class="klein" id="r-score"></p>
+  </section>
+
+  <section class="screen" id="leaderboard" hidden>
+    <p class="kicker">Tussenstand</p>
+    <h1>Scorebord</h1>
+    <ol class="top" id="lb-lijst"></ol>
+    <p class="klein" id="lb-jij"></p>
+  </section>
+
+  <section class="screen midden" id="status" hidden>
+    <h1 id="s-titel">Verbinden...</h1>
+    <p id="s-uitleg"></p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var STORE = "duel-speler";
+  var END_REASON = "Het spel is gesloten";
+  var TEAMS = {
+    red: { name: "Red team", role: "valt aan", color: "#c0392b" },
+    blue: { name: "Blue team", role: "verdedigt", color: "#2463a6" }
+  };
+  // Zwaard en schild, in de kleur van de tekst.
+  var ICONS = {
+    red: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>',
+    blue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+
+  var socket = null;
+  var retry = 0;
+  var stopped = false;
+  var timer = null;
+  var me = load();
+  var plan = null;
+  var picks = [];
+  var ready = false;
+  var timeUp = false;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function store() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(me));
+    } catch (e) {
+      // privévenster: dan maar zonder onthouden
+    }
+  }
+
+  function show(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].hidden = screens[i].id !== id;
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function status(title, text) {
+    $("s-titel").textContent = title;
+    $("s-uitleg").textContent = text || "";
+    show("status");
+  }
+
+  function setScore(score) {
+    $("kop-score").textContent = typeof score === "number" ? score + " juist" : "";
+  }
+
+  function setTeam(team, name) {
+    me.team = team;
+    document.body.className = team || "";
+    var info = TEAMS[team];
+    $("kop-icoon").innerHTML = info ? ICONS[team] : "";
+    $("kop-team").textContent = info ? info.name + " · " + info.role : "Les 9 · Secure Coding";
+    $("kop-naam").textContent = name || "Red team tegen Blue team";
+  }
+
+  function setStand(teamScore, round) {
+    if (!teamScore) {
+      return;
+    }
+    $("stand").hidden = false;
+    $("stand-r").textContent = teamScore.red;
+    $("stand-b").textContent = teamScore.blue;
+    if (typeof round === "number") {
+      $("stand-ronde").textContent = round;
+    }
+  }
+
+  // Een kleine kleurcodering zoals in Visual Studio. Alles via textContent: geen HTML uit de code.
+  function highlight(box, code) {
+    box.textContent = "";
+    var pattern = /(\/\/.*$|<!--.*?-->)|(\$?"(?:[^"\\]|\\.)*")|\b(string|var|int|return|new|null|true|false|if|else|public|void)\b|(?<![.\w])([A-Z][A-Za-z]*)(?=\s+[a-z_]\w*\s*[=;,)])/gm;
+    var last = 0;
+    var match;
+    while ((match = pattern.exec(code))) {
+      if (match.index > last) {
+        box.appendChild(document.createTextNode(code.slice(last, match.index)));
+      }
+      var kind = match[1] ? "cm" : match[2] ? "st" : match[3] ? "kw" : "ty";
+      box.appendChild(el("span", kind, match[0]));
+      last = match.index + match[0].length;
+    }
+    box.appendChild(document.createTextNode(code.slice(last)));
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function send(message) {
+    if (socket && socket.readyState === 1) {
+      socket.send(JSON.stringify(message));
+    }
+  }
+
+  function connect() {
+    stopped = false;
+    status("Verbinden...", "");
+    try {
+      socket = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/duel/" + encodeURIComponent(me.code) + "/ws?role=player");
+    } catch (e) {
+      status("Verbinden lukt niet", "Controleer je internet en probeer opnieuw.");
+      return;
+    }
+    socket.onopen = function () {
+      retry = 0;
+      socket.send(JSON.stringify({ type: "join", playerId: me.playerId || null, name: me.name || "" }));
+    };
+    socket.onmessage = function (event) {
+      var message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (e) {
+        return;
+      }
+      handle(message);
+    };
+    socket.onclose = function (event) {
+      stopTimer();
+      if (stopped) {
+        return;
+      }
+      if (event.reason === END_REASON) {
+        me = {};
+        try {
+          localStorage.removeItem(STORE);
+        } catch (e) {
+          // niets bewaard
+        }
+        setTeam(null, "");
+        status(END_REASON, "Bedankt om mee te spelen.");
+        return;
+      }
+      retry = Math.min(retry + 1, 6);
+      status("Verbinding kwijt", "Opnieuw verbinden...");
+      setTimeout(connect, retry * 1000);
+    };
+  }
+
+  function teamCard(text) {
+    var info = TEAMS[me.team];
+    var card = $("wait-kaart");
+    card.innerHTML = ICONS[me.team];
+    card.appendChild(el("div", "teamnaam", info.name));
+    card.appendChild(el("div", "rol", text || (me.team === "red" ? "Jullie vallen ShopWave aan" : "Jullie verdedigen ShopWave")));
+  }
+
+  function wait(title, text, steps) {
+    stopTimer();
+    if (me.team) {
+      teamCard();
+    }
+    $("wait-titel").textContent = title;
+    $("wait-tekst").textContent = text;
+    var list = $("wait-stappen");
+    list.textContent = "";
+    (steps || []).forEach(function (step) {
+      list.appendChild(el("li", "", step));
+    });
+    list.hidden = !steps;
+    show("wait");
+  }
+
+  function handle(message) {
+    if (message.type === "welcome") {
+      var changed = me.team && me.team !== message.team;
+      me.playerId = message.playerId;
+      me.name = message.name;
+      store();
+      setTeam(message.team, message.name);
+      setScore(message.score);
+      setStand(message.teamScore);
+      var red = message.team === "red";
+      wait(changed ? "Je wisselt van kant" : "Welkom, " + message.name,
+        "Wacht tot de ronde start op het scherm.",
+        [
+          "Je krijgt hier een stuk ShopWave-code te zien.",
+          red ? "Zoek de zwakke plek en kies 1 aanval die erop werkt." : "Zoek de zwakke plekken en kies de 2 verdedigingen die nodig zijn.",
+          "Elk juist antwoord is 1 punt voor je team. Het team met de meeste punten wint de ronde."
+        ]);
+    } else if (message.type === "plan") {
+      startPlan(message);
+    } else if (message.type === "watch") {
+      wait("Kijk naar het scherm", message.message);
+    } else if (message.type === "roundResult") {
+      showResult(message);
+    } else if (message.type === "leaderboard") {
+      showLeaderboard(message);
+    } else if (message.type === "idle") {
+      wait("Klaar voor de volgende ronde", "Kijk naar het scherm.");
+    } else if (message.type === "error") {
+      stopped = true;
+      if (socket) {
+        socket.close();
+      }
+      me.playerId = null;
+      store();
+      $("join-melding").textContent = message.message || "Er liep iets mis.";
+      show("join");
+    }
+  }
+
+  // ---------- Kiezen ----------
+
+  function startPlan(message) {
+    plan = message;
+    picks = (message.picks || []).slice(0, message.budget);
+    ready = !!message.ready;
+    timeUp = false;
+    setTeam(message.team, me.name);
+    setStand(message.teamScore, message.round);
+    var attack = message.role === "attack";
+    $("plan-ronde").textContent = "Ronde " + message.round + " · doelwit";
+    $("plan-titel").textContent = message.title;
+    var task = $("opdracht");
+    task.textContent = "";
+    task.appendChild(el("b", "", TEAMS[message.team].name + ": "));
+    task.appendChild(document.createTextNode(attack
+      ? "kies 1 aanval die op deze code werkt. Juist is 1 punt voor je team."
+      : "kies de 2 verdedigingen die deze code nodig heeft. Zijn ze allebei nodig, dan is dat 1 punt voor je team."));
+    highlight($("plan-code"), message.code);
+    var box = $("keuzes");
+    box.textContent = "";
+    message.pairs.forEach(function (pair) {
+      var button = el("button");
+      button.type = "button";
+      button.dataset.id = pair.id;
+      button.appendChild(el("b", "", attack ? pair.attack : pair.defense));
+      var hint = attack ? pair.attackHint : pair.defenseHint;
+      if (hint) {
+        button.appendChild(el("small", "", hint));
+      }
+      button.addEventListener("click", function () {
+        toggle(pair.id);
+      });
+      box.appendChild(button);
+    });
+    show("plan");
+    renderPlan();
+
+    stopTimer();
+    var left = message.remaining;
+    var clock = $("klok");
+    clock.textContent = left + " s";
+    timer = setInterval(function () {
+      left--;
+      clock.textContent = Math.max(0, left) + " s";
+      if (left <= 0) {
+        stopTimer();
+        clock.textContent = "tijd";
+        timeUp = true;
+        renderPlan();
+      }
+    }, 1000);
+  }
+
+  function toggle(id) {
+    if (ready || timeUp) {
+      return;
+    }
+    var index = picks.indexOf(id);
+    if (index >= 0) {
+      picks.splice(index, 1);
+    } else if (plan.budget === 1) {
+      picks = [id];
+    } else if (picks.length < plan.budget) {
+      picks.push(id);
+    } else {
+      return;
+    }
+    update();
+  }
+
+  function renderPlan() {
+    var buttons = $("keuzes").querySelectorAll("button");
+    var full = plan.budget > 1 && picks.length >= plan.budget;
+    for (var i = 0; i < buttons.length; i++) {
+      var on = picks.indexOf(buttons[i].dataset.id) >= 0;
+      buttons[i].classList.toggle("aan", on);
+      buttons[i].disabled = ready || timeUp || (full && !on);
+    }
+    $("teller").textContent = ready ? "Doorgestuurd naar je team" : picks.length + " van " + plan.budget + " gekozen";
+    var done = $("klaar");
+    done.textContent = ready ? "Toch nog aanpassen" : "Klaar";
+    done.classList.toggle("terug", ready);
+    done.disabled = timeUp || (!ready && picks.length === 0);
+  }
+
+  function update() {
+    renderPlan();
+    send({ type: "pick", picks: picks, ready: ready });
+  }
+
+  // ---------- Na de ronde ----------
+
+  function showResult(result) {
+    stopTimer();
+    setTeam(result.team, me.name);
+    setScore(result.score);
+    setStand(result.teamScore, result.round);
+    var points = result.roundPoints;
+    var winner = points.red > points.blue ? "Red team wint de ronde" : points.blue > points.red ? "Blue team wint de ronde" : "Gelijkspel";
+    $("r-ronde").textContent = "Ronde " + result.round + " · Red " + points.red + " · Blue " + points.blue + " · " + winner;
+    var list = $("r-lijst");
+    list.textContent = "";
+    var title;
+    if (!result.played) {
+      title = "Deze ronde gekeken";
+    } else if (result.team === "red") {
+      var pick = result.pick;
+      if (!pick) {
+        title = "Geen aanval gekozen";
+      } else if (result.correct) {
+        title = "Juist!";
+        item(list, "goed", pick.attack + " werkt op deze code", pick.why);
+      } else {
+        title = "Fout";
+        item(list, "fout", pick.attack + " werkt hier niet", pick.why);
+      }
+    } else {
+      title = result.picks.length ? (result.correct ? "Juist!" : "Fout") : "Niets gekozen";
+      result.picks.forEach(function (choice) {
+        item(list, choice.weak ? "goed" : "fout", choice.defense + (choice.weak ? ": nodig" : ": hier niet nodig"), choice.why);
+      });
+      result.missing.forEach(function (gap) {
+        item(list, "fout", "Vergeten: " + gap.defense, gap.attack + ". " + gap.why);
+      });
+    }
+    $("r-uitslag").className = "uitslag" + (result.correct ? " goed" : "");
+    $("r-titel").textContent = title;
+    $("r-punten").textContent = result.played ? (result.correct ? "+1 punt voor " : "Geen punt voor ") + (result.team === "red" ? "Red team" : "Blue team") : "";
+    $("r-score").textContent = "Jij hebt " + result.score + (result.score === 1 ? " juist antwoord" : " juiste antwoorden") + ", plaats " + result.rank + " van " + result.total + ".";
+    show("result");
+  }
+
+  function item(list, kind, title, text) {
+    var node = el("li", kind);
+    node.appendChild(el("b", "", title));
+    if (text) {
+      node.appendChild(el("span", "", text));
+    }
+    list.appendChild(node);
+  }
+
+  function showLeaderboard(board) {
+    stopTimer();
+    setScore(board.score);
+    setStand(board.teamScore);
+    var list = $("lb-lijst");
+    list.textContent = "";
+    board.top.forEach(function (entry, index) {
+      var row = el("li");
+      var name = el("span", "naam");
+      var bar = el("i");
+      bar.style.background = TEAMS[entry.team] ? TEAMS[entry.team].color : "#9aa0a6";
+      name.appendChild(bar);
+      name.appendChild(document.createTextNode((index + 1) + ". " + entry.name));
+      row.appendChild(name);
+      row.appendChild(el("span", "", String(entry.score)));
+      list.appendChild(row);
+    });
+    $("lb-jij").textContent = "Jij: plaats " + board.rank + " van " + board.total + ", " + board.score + (board.score === 1 ? " juist antwoord." : " juiste antwoorden.");
+    show("leaderboard");
+  }
+
+  // ---------- Meedoen ----------
+
+  function startJoin(code, name) {
+    var message = $("join-melding");
+    message.textContent = "";
+    fetch("/api/duel/" + encodeURIComponent(code))
+      .then(function (response) {
+        if (!response.ok) {
+          message.textContent = "Die code bestaat niet (meer). Kijk nog eens naar het scherm.";
+          return;
+        }
+        if (me.code !== code) {
+          me.playerId = null;
+        }
+        me.code = code;
+        me.name = name;
+        store();
+        history.replaceState(null, "", "/duel?c=" + code);
+        connect();
+      })
+      .catch(function () {
+        message.textContent = "Geen verbinding. Controleer je internet.";
+      });
+  }
+
+  $("klaar").addEventListener("click", function () {
+    ready = !ready;
+    update();
+  });
+
+  $("join-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var code = $("code").value.trim().toUpperCase();
+    var name = $("name").value.trim();
+    if (!/^[A-Z0-9]{5}$/.test(code)) {
+      $("join-melding").textContent = "De code heeft 5 tekens.";
+      return;
+    }
+    if (!name) {
+      $("join-melding").textContent = "Kies een bijnaam.";
+      return;
+    }
+    startJoin(code, name);
+  });
+
+  $("andere-naam").addEventListener("click", function () {
+    stopped = true;
+    if (socket) {
+      socket.close();
+    }
+    me = {};
+    store();
+    setTeam(null, "");
+    $("stand").hidden = true;
+    $("code").value = new URLSearchParams(location.search).get("c") || "";
+    $("name").value = "";
+    show("join");
+  });
+
+  var urlCode = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
+  $("code").value = urlCode;
+  $("name").value = me.name || "";
+  if (urlCode && me.code === urlCode && me.playerId) {
+    connect();
+  } else {
+    show("join");
+    if (urlCode) {
+      $("name").focus();
+    }
+  }
+})();
+</script>
+</body>
+</html>

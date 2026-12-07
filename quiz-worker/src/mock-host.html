@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jij bent de mock server · scherm</title>
+<style>
+  :root {
+    --ink: #1c1e21;
+    --muted: #4a5058;
+    --line: #e4e6e9;
+    --panel: #f4f5f6;
+    --main: #c0392b;
+    --main-dk: #922b21;
+    --main-soft: #fbeae8;
+    --green: #2e7d4f;
+    --red: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Calibri, "Segoe UI", system-ui, sans-serif;
+    font-size: 2.3vmin;
+    color: #33373c;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+  }
+  h1, h2 { font-family: Cambria, Georgia, serif; color: var(--ink); margin: 0 0 1vh; }
+  h1 { font-size: 5vmin; }
+  h2 { font-size: 3.6vmin; }
+  header {
+    background: var(--main);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2vh 2vw;
+    font-size: 2.6vmin;
+    font-weight: 700;
+  }
+  header .code { letter-spacing: 0.12em; }
+  .body { flex: 1; min-height: 0; overflow: auto; padding: 2.5vh 3vw; }
+  .controls { display: flex; justify-content: center; gap: 1.4vw; padding: 1.4vh 2vw 2vh; flex-wrap: wrap; }
+  .screen[hidden], .controls button[hidden] { display: none; }
+  button {
+    font: inherit;
+    font-weight: 700;
+    padding: 1vmin 2.6vmin;
+    border-radius: 999px;
+    border: 2px solid var(--main);
+    background: #ffffff;
+    color: var(--main-dk);
+    cursor: pointer;
+  }
+  button.primair { background: var(--main); color: #ffffff; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input { font: inherit; padding: 1vmin 1.4vmin; border: 2px solid var(--line); border-radius: 10px; }
+  .melding { color: var(--red); font-weight: 700; min-height: 1.4em; }
+  .klein { color: var(--muted); font-size: 0.85em; }
+
+  /* Lobby */
+  .lobby { display: grid; grid-template-columns: auto 1fr; gap: 4vw; align-items: start; }
+  .qr img { width: 40vmin; height: 40vmin; display: block; }
+  .qr .url { font-size: 2.4vmin; margin-top: 1vh; }
+  .qr .groot { font-size: 7vmin; font-weight: 700; letter-spacing: 0.15em; color: var(--ink); }
+  .namen { display: flex; flex-wrap: wrap; gap: 0.6vmin; margin: 1vh 0 2vh; }
+  .namen span { background: var(--main-soft); color: var(--main-dk); border-radius: 999px; padding: 0.4vmin 1.4vmin; font-weight: 700; }
+  .rondes { display: grid; grid-template-columns: repeat(auto-fill, minmax(30vmin, 1fr)); gap: 1vmin; }
+  .rondes button { text-align: left; border-radius: 12px; border-width: 2px; padding: 1.2vmin 1.6vmin; }
+  .rondes button small { display: block; font-weight: 400; color: var(--muted); }
+  .rondes button.gespeeld { border-color: var(--line); color: var(--muted); }
+
+  /* Ronde */
+  .ronde { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3vw; align-items: start; }
+  .ronde > div { min-width: 0; }
+  .kicker { font-size: 2vmin; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--main-dk); margin: 0 0 0.6vh; }
+  .opdracht { border-left: 0.8vmin solid var(--main); background: var(--main-soft); border-radius: 0 12px 12px 0; padding: 1.4vmin 2vmin; margin: 0 0 2vh; color: var(--ink); font-size: 2.8vmin; }
+  .klok { font-size: 6vmin; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--main-dk); }
+  .voortgang { font-size: 3vmin; font-weight: 700; color: var(--ink); }
+  pre.code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    background: #ffffff;
+    border: 1px solid #d4d4d4;
+    border-radius: 10px;
+    padding: 1.4vmin 1.8vmin;
+    margin: 0;
+    font-size: 1.85vmin;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .kw { color: #0000ff; }
+  .st { color: #a31515; }
+  .ty { color: #2b91af; }
+
+  .mockoon { border: 1px solid #cfd8dc; border-radius: 12px; overflow: hidden; }
+  .mockoon .bar { background: #263238; color: #ffffff; padding: 0.8vmin 1.4vmin; display: flex; justify-content: space-between; }
+  .mockoon .bar .aan { color: #8de0b5; font-weight: 700; }
+  .mockoon .bar .uit { color: #ff9e93; font-weight: 700; }
+  .route { padding: 1vmin 1.4vmin; border-top: 1px solid #e0e6e9; }
+  .route .pad { font-family: Consolas, Menlo, monospace; font-weight: 700; color: var(--ink); }
+  .route .pad .get { background: #2e7d4f; color: #fff; border-radius: 4px; padding: 0 0.6vmin; margin-right: 0.8vmin; font-size: 0.8em; }
+  .route .nummer { color: var(--muted); font-size: 0.8em; font-weight: 700; }
+  .resp { margin-top: 0.8vmin; padding: 0.8vmin 1vmin; background: var(--panel); border-radius: 8px; }
+  .resp .vlag { display: inline-block; width: 1.2vmin; height: 1.5vmin; background: #1e6fd9; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); margin-right: 0.8vmin; }
+  .resp .vlag.grijs { background: #b0bec5; }
+  .resp b { color: var(--ink); }
+  .resp .tag { display: inline-block; border-radius: 5px; padding: 0 0.6vmin; margin: 0.3vmin 0.5vmin 0 0; font-size: 0.85em; background: #ffffff; border: 1px solid #cfd8dc; }
+  .resp .tag.rule { border-color: #e08a00; color: #8a5300; }
+  .resp .tag.lat { border-color: #8e44ad; color: #6c3483; }
+  .blok { font-size: 1.8vmin; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 2vh 0 0.8vh; }
+
+  /* Uitslag */
+  .balken { display: grid; gap: 1vmin; }
+  .balk { position: relative; border-radius: 10px; background: var(--panel); padding: 1.2vmin 1.6vmin; font-weight: 700; color: var(--ink); overflow: hidden; }
+  .balk .vul { position: absolute; inset: 0 auto 0 0; background: #dfe3e6; z-index: 0; }
+  .balk.juist .vul { background: #bfe3cf; }
+  .balk span { position: relative; z-index: 1; }
+  .balk .n { float: right; }
+  .balk.juist { outline: 3px solid var(--green); }
+  .runner { font-family: Consolas, Menlo, monospace; border: 1px solid #d4d4d4; border-radius: 10px; overflow: hidden; }
+  .runner .kopje { background: #f0f0f0; padding: 0.6vmin 1.2vmin; font-family: "Segoe UI", sans-serif; font-weight: 700; font-size: 0.85em; color: var(--muted); }
+  .runner .rij { padding: 0.8vmin 1.2vmin; border-top: 1px solid #e6e6e6; }
+  .runner .rij b { color: var(--ink); }
+  .runner .ok { color: var(--green); font-weight: 700; }
+  .runner .nok { color: var(--red); font-weight: 700; }
+  .runner .uitleg { font-family: Calibri, "Segoe UI", sans-serif; color: var(--muted); display: block; margin-top: 0.3vmin; }
+  .waarom { margin-top: 2vh; border-left: 0.8vmin solid var(--green); background: #eaf5ef; border-radius: 0 12px 12px 0; padding: 1.4vmin 2vmin; color: var(--ink); font-size: 2.6vmin; }
+  .groep { margin-bottom: 1.4vh; }
+  .groep .titel { font-weight: 700; color: var(--ink); margin-bottom: 0.5vh; }
+  .groep .titel .n { color: var(--muted); font-weight: 400; }
+  .groep.juist .titel::before { content: "✓ "; color: var(--green); }
+  .groep.fout .titel::before { content: "✗ "; color: var(--red); }
+  .score { font-size: 4vmin; font-weight: 700; color: var(--ink); }
+
+  ol.top { list-style: none; padding: 0; margin: 0 auto; max-width: 70vmin; }
+  ol.top li { display: flex; justify-content: space-between; padding: 1.2vmin 1.6vmin; border-bottom: 1px solid var(--line); font-size: 3.4vmin; font-weight: 700; color: var(--ink); }
+  ol.top li:first-child { color: var(--main-dk); }
+</style>
+</head>
+<body>
+<header>
+  <span>Les 10 · Jij bent de mock server</span>
+  <span class="code" id="kop-code"></span>
+</header>
+<div class="body">
+  <section class="screen" id="login">
+    <h1>Jij bent de mock server</h1>
+    <p>Start een nieuw spel. Studenten spelen mee op hun gsm.</p>
+    <form id="login-form" autocomplete="off">
+      <input type="password" id="secret" placeholder="Docentenwachtwoord" required>
+      <button class="primair" type="submit">Nieuw spel</button>
+    </form>
+    <p class="melding" id="login-melding"></p>
+  </section>
+
+  <section class="screen" id="lobby" hidden>
+    <div class="lobby">
+      <div class="qr">
+        <img id="qr" alt="QR-code om mee te spelen">
+        <div class="url" id="join-url"></div>
+        <div class="groot" id="groot-code"></div>
+      </div>
+      <div>
+        <h2><span id="aantal">0</span> spelers</h2>
+        <div class="namen" id="namen"></div>
+        <div class="blok">Kies een ronde</div>
+        <div class="rondes" id="rondes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="ronde" hidden>
+    <div class="ronde">
+      <div>
+        <p class="kicker" id="ronde-kicker"></p>
+        <h1 id="ronde-titel"></h1>
+        <div class="opdracht" id="ronde-opdracht"></div>
+        <div id="ronde-config"></div>
+        <div class="blok" id="ronde-suite-kop" hidden>Deze tests moeten groen blijven</div>
+        <div class="klein" id="ronde-suite"></div>
+        <div id="ronde-status">
+          <div class="blok">Tijd</div>
+          <div class="klok" id="klok"></div>
+          <div class="voortgang" id="voortgang"></div>
+        </div>
+      </div>
+      <div>
+        <div class="blok" id="test-kop">De test</div>
+        <pre class="code" id="ronde-code"></pre>
+        <div id="uitslag" hidden>
+          <div class="blok">Uitslag</div>
+          <div id="uitslag-inhoud"></div>
+          <div class="waarom" id="waarom"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="stand" hidden>
+    <h1 style="text-align:center">Tussenstand</h1>
+    <ol class="top" id="top"></ol>
+  </section>
+
+  <section class="screen" id="einde" hidden>
+    <h1>Het spel is gesloten</h1>
+    <p>Bedankt om mee te spelen.</p>
+  </section>
+</div>
+<div class="controls">
+  <button type="button" id="b-lobby" hidden>Naar de lobby</button>
+  <button type="button" id="b-uitslag" class="primair" hidden>Toon uitslag</button>
+  <button type="button" id="b-volgende" class="primair" hidden>Volgende ronde</button>
+  <button type="button" id="b-stand" hidden>Tussenstand</button>
+  <button type="button" id="b-einde" hidden>Einde spel</button>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var STORE = "mock-host";
+  var socket = null;
+  var game = load();
+  var fromHash = /[#&]c=([A-Z0-9]+)&k=([^&]+)/i.exec(location.hash || "");
+  if (fromHash) {
+    game = { code: fromHash[1].toUpperCase(), hostKey: decodeURIComponent(fromHash[2]) };
+    try { sessionStorage.setItem(STORE, JSON.stringify(game)); } catch (e) {}
+    history.replaceState(null, "", location.pathname);
+  }
+  var lobby = null;
+  var phase = "login";
+  var current = -1;
+  var timer = null;
+  var progress = null;
+  var retry = 0;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function load() {
+    try {
+      return JSON.parse(sessionStorage.getItem(STORE) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function save() {
+    try {
+      if (game) {
+        sessionStorage.setItem(STORE, JSON.stringify(game));
+      } else {
+        sessionStorage.removeItem(STORE);
+      }
+    } catch (e) {
+      // niets bewaard
+    }
+  }
+
+  function show(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].hidden = screens[i].id !== id;
+    }
+  }
+
+  function buttons(list) {
+    ["b-lobby", "b-uitslag", "b-volgende", "b-stand", "b-einde"].forEach(function (id) {
+      $(id).hidden = list.indexOf(id) < 0;
+    });
+  }
+
+  function send(message) {
+    if (socket && socket.readyState === 1) {
+      socket.send(JSON.stringify(message));
+    }
+  }
+
+  function highlight(box, code) {
+    box.textContent = "";
+    var pattern = /("(?:[^"\\]|\\.)*")|\b(public|async|new|await|var)\b|\b(Task|HttpClient|ShippingClient|ShippingResponse|TimeSpan|Func|HttpRequestException|TaskCanceledException)\b/g;
+    var last = 0;
+    var match;
+    while ((match = pattern.exec(code))) {
+      if (match.index > last) {
+        box.appendChild(document.createTextNode(code.slice(last, match.index)));
+      }
+      box.appendChild(el("span", match[1] ? "st" : match[2] ? "kw" : "ty", match[0]));
+      last = match.index + match[0].length;
+    }
+    box.appendChild(document.createTextNode(code.slice(last)));
+  }
+
+  function drawConfig(box, config) {
+    box.textContent = "";
+    var env = el("div", "mockoon");
+    var bar = el("div", "bar");
+    bar.appendChild(el("span", "", "Mockoon · ShopWave Verzendservice · poort 3001"));
+    bar.appendChild(el("span", config.running ? "aan" : "uit", config.running ? "draait" : "gestopt"));
+    env.appendChild(bar);
+    config.routes.forEach(function (route, index) {
+      var block = el("div", "route");
+      if (config.routes.length > 1) {
+        block.appendChild(el("div", "nummer", "Route " + (index + 1)));
+      }
+      var path = el("div", "pad");
+      path.appendChild(el("span", "get", route.method));
+      path.appendChild(document.createTextNode(route.path));
+      block.appendChild(path);
+      route.responses.forEach(function (resp) {
+        var row = el("div", "resp");
+        row.appendChild(el("span", "vlag" + (resp.standaard ? "" : " grijs")));
+        row.appendChild(el("b", "", "Status " + resp.status));
+        row.appendChild(document.createTextNode(" · body: " + (resp.json || "leeg")));
+        var tags = el("div");
+        if (resp.rule) {
+          tags.appendChild(el("span", "tag rule", "rule: " + resp.rule));
+        }
+        if (resp.standaard) {
+          tags.appendChild(el("span", "tag", resp.rule ? "standaardresponse van deze route" : "standaardresponse"));
+        } else if (!resp.rule) {
+          tags.appendChild(el("span", "tag", "geen rule"));
+        }
+        if (resp.latency) {
+          tags.appendChild(el("span", "tag lat", "latency " + resp.latency + " ms"));
+        }
+        row.appendChild(tags);
+        block.appendChild(row);
+      });
+      env.appendChild(block);
+    });
+    box.appendChild(env);
+  }
+
+  function runner(rows) {
+    var box = el("div", "runner");
+    box.appendChild(el("div", "kopje", "Test Explorer"));
+    rows.forEach(function (row) {
+      var line = el("div", "rij");
+      line.appendChild(el("span", row.green ? "ok" : "nok", row.green ? "✓ " : "✗ "));
+      line.appendChild(el("b", "", row.name));
+      line.appendChild(el("span", "uitleg", row.detail));
+      box.appendChild(line);
+    });
+    return box;
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  // ---------- Verbinding ----------
+
+  function connect() {
+    try {
+      socket = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/mock/" + game.code + "/ws?role=host&key=" + encodeURIComponent(game.hostKey));
+    } catch (e) {
+      return;
+    }
+    socket.onopen = function () {
+      retry = 0;
+      send({ type: "hello" });
+    };
+    socket.onmessage = function (event) {
+      var message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (e) {
+        return;
+      }
+      handle(message);
+    };
+    socket.onclose = function (event) {
+      if (phase === "einde") {
+        return;
+      }
+      // Bestaat de kamer niet meer (na 8 uur of na Einde spel), dan opnieuw beginnen.
+      fetch("/api/mock/" + game.code)
+        .then(function (response) {
+          if (response.status === 404) {
+            game = null;
+            save();
+            phase = "login";
+            $("kop-code").textContent = "";
+            show("login");
+            buttons([]);
+            return;
+          }
+          retry = Math.min(retry + 1, 6);
+          setTimeout(connect, retry * 1000);
+        })
+        .catch(function () {
+          retry = Math.min(retry + 1, 6);
+          setTimeout(connect, retry * 1000);
+        });
+    };
+  }
+
+  function handle(message) {
+    if (message.type === "lobby") {
+      lobby = message;
+      $("aantal").textContent = message.count;
+      var names = $("namen");
+      names.textContent = "";
+      message.names.forEach(function (name) {
+        names.appendChild(el("span", "", name));
+      });
+      drawRounds();
+      if (phase === "login") {
+        toLobby();
+      }
+    } else if (message.type === "planning") {
+      startRound(message.round, message.remaining);
+    } else if (message.type === "progress") {
+      progress = message;
+      $("voortgang").textContent = message.ready + " van " + message.playing + " doorgestuurd";
+      if (phase === "plan" && message.playing > 0 && message.ready >= message.playing) {
+        send({ type: "reveal" });
+      }
+    } else if (message.type === "reveal") {
+      showReveal(message);
+    } else if (message.type === "leaderboard") {
+      showStand(message);
+    } else if (message.type === "error") {
+      alert(message.message);
+    }
+  }
+
+  // ---------- Lobby ----------
+
+  function toLobby() {
+    phase = "lobby";
+    stopTimer();
+    show("lobby");
+    buttons(["b-stand", "b-einde"]);
+  }
+
+  function drawRounds() {
+    var box = $("rondes");
+    box.textContent = "";
+    lobby.rounds.forEach(function (round) {
+      var button = el("button", lobby.played.indexOf(round.index) >= 0 ? "gespeeld" : "");
+      button.type = "button";
+      button.appendChild(document.createTextNode((round.index + 1) + ". " + round.title));
+      button.appendChild(el("small", "", (round.kind === "voorspel" ? "voorspel" : "configureer") + " · " + round.seconds + " s"));
+      button.addEventListener("click", function () {
+        send({ type: "start", round: round.index });
+      });
+      box.appendChild(button);
+    });
+  }
+
+  // ---------- Ronde ----------
+
+  function startRound(round, remaining) {
+    phase = "plan";
+    current = round.index;
+    show("ronde");
+    $("uitslag").hidden = true;
+    $("ronde-status").hidden = false;
+    $("ronde-kicker").textContent = "Ronde " + round.number + " van " + round.total + " · " + (round.kind === "voorspel" ? "voorspel wat de test doet" : "stel Mockoon in");
+    $("ronde-titel").textContent = round.title;
+    $("ronde-opdracht").textContent = round.task;
+    drawConfig($("ronde-config"), round.config);
+    $("test-kop").textContent = round.kind === "voorspel" ? "De test" : "Deze test moet groen worden";
+    highlight($("ronde-code"), round.test.code);
+    $("ronde-suite-kop").hidden = !round.suite;
+    $("ronde-suite").textContent = round.suite ? round.suite.join(" · ") : "";
+    $("voortgang").textContent = "";
+    buttons(["b-uitslag"]);
+    stopTimer();
+    var left = remaining;
+    $("klok").textContent = left + " s";
+    timer = setInterval(function () {
+      left--;
+      $("klok").textContent = Math.max(0, left) + " s";
+      if (left <= 0) {
+        stopTimer();
+        send({ type: "reveal" });
+      }
+    }, 1000);
+  }
+
+  function showReveal(result) {
+    if (phase !== "plan" && phase !== "reveal") {
+      startRound(result.round, 0);
+    }
+    phase = "reveal";
+    stopTimer();
+    $("ronde-status").hidden = true;
+    var box = $("uitslag-inhoud");
+    box.textContent = "";
+    if (result.kind === "voorspel") {
+      var bars = el("div", "balken");
+      var max = Math.max(1, result.answered);
+      result.counts.forEach(function (option) {
+        var bar = el("div", "balk" + (option.correct ? " juist" : ""));
+        var fill = el("div", "vul");
+        fill.style.width = Math.round((option.count / max) * 100) + "%";
+        bar.appendChild(fill);
+        bar.appendChild(el("span", "", (option.correct ? "✓ " : "") + option.label));
+        bar.appendChild(el("span", "n", String(option.count)));
+        bars.appendChild(bar);
+      });
+      box.appendChild(bars);
+      box.appendChild(el("div", "blok", "Wat er echt gebeurt"));
+      box.appendChild(runner([result.run]));
+    } else {
+      box.appendChild(el("div", "score", result.correctCount + " van " + result.answered + " kregen alles groen"));
+      result.groups.forEach(function (group) {
+        var wrap = el("div", "groep " + (group.correct ? "juist" : "fout"));
+        var title = el("div", "titel", group.label);
+        title.appendChild(el("span", "n", "  (" + group.count + "×)"));
+        wrap.appendChild(title);
+        if (!group.correct) {
+          wrap.appendChild(runner(group.results.filter(function (row) { return !row.green; })));
+        }
+        box.appendChild(wrap);
+      });
+      box.appendChild(el("div", "blok", "Een juiste oplossing"));
+      var solution = el("div", "groep juist");
+      solution.appendChild(el("div", "titel", result.solution.label));
+      solution.appendChild(runner(result.solution.results));
+      box.appendChild(solution);
+    }
+    $("waarom").textContent = result.why;
+    $("uitslag").hidden = false;
+    var next = lobby && lobby.rounds[current + 1] ? ["b-volgende"] : [];
+    buttons(next.concat(["b-stand", "b-lobby", "b-einde"]));
+  }
+
+  function showStand(board) {
+    phase = "stand";
+    stopTimer();
+    var list = $("top");
+    list.textContent = "";
+    board.top.forEach(function (entry, index) {
+      var row = el("li");
+      row.appendChild(el("span", "", (index + 1) + ". " + entry.name));
+      row.appendChild(el("span", "", String(entry.score)));
+      list.appendChild(row);
+    });
+    show("stand");
+    var next = lobby && lobby.rounds[current + 1] ? ["b-volgende"] : [];
+    buttons(next.concat(["b-lobby", "b-einde"]));
+  }
+
+  // ---------- Knoppen ----------
+
+  $("b-uitslag").addEventListener("click", function () {
+    send({ type: "reveal" });
+  });
+  $("b-volgende").addEventListener("click", function () {
+    send({ type: "start", round: current + 1 });
+  });
+  $("b-stand").addEventListener("click", function () {
+    send({ type: "leaderboard" });
+  });
+  $("b-lobby").addEventListener("click", toLobby);
+  $("b-einde").addEventListener("click", function () {
+    if (!confirm("Het spel sluiten voor iedereen?")) {
+      return;
+    }
+    phase = "einde";
+    send({ type: "end" });
+    game = null;
+    save();
+    $("kop-code").textContent = "";
+    show("einde");
+    buttons([]);
+  });
+
+  $("login-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    $("login-melding").textContent = "";
+    fetch("/api/mock", { method: "POST", headers: { "X-Host-Secret": $("secret").value } })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) {
+          $("login-melding").textContent = result.data.error || "Dat lukte niet.";
+          return;
+        }
+        game = { code: result.data.code, hostKey: result.data.hostKey, joinUrl: result.data.joinUrl };
+        save();
+        begin();
+      })
+      .catch(function () {
+        $("login-melding").textContent = "Geen verbinding.";
+      });
+  });
+
+  function begin() {
+    $("secret").value = "";
+    $("kop-code").textContent = location.host + "/mock · code " + game.code;
+    $("qr").src = "/qr.svg?c=" + encodeURIComponent(game.code) + "&g=mock";
+    $("join-url").textContent = location.host + "/mock";
+    $("groot-code").textContent = game.code;
+    connect();
+  }
+
+  // In het deck draait dit scherm in een iframe: Esc sluit dan de overlay.
+  if (window.parent !== window) {
+    window.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        window.parent.postMessage({ mock: "close" }, "*");
+      }
+    });
+  }
+
+  if (game && game.code && game.hostKey) {
+    begin();
+  } else {
+    show("login");
+  }
+})();
+</script>
+</body>
+</html>

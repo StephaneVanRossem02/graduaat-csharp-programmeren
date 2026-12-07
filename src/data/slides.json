@@ -118,5 +118,75 @@
     "pdf": "h5-labo4-debuggen.pdf",
     "week": 6,
     "vak": "bp"
+  },
+  {
+    "map": "bp/h6-labo1",
+    "hoofdstuk": 6,
+    "labo": 1,
+    "titel": "H6: Arrays",
+    "subtitel": "Labo 1 · week 8 · arrays en Random",
+    "pdf": "h6-labo1-arrays-random.pdf",
+    "week": 8,
+    "vak": "bp"
+  },
+  {
+    "map": "bp/h6-labo2",
+    "hoofdstuk": 6,
+    "labo": 2,
+    "titel": "H6: Arrays",
+    "subtitel": "Labo 2 · week 8 · methoden van arrays",
+    "pdf": "h6-labo2-array-methoden.pdf",
+    "week": 8,
+    "vak": "bp"
+  },
+  {
+    "map": "bp/h6-labo3",
+    "hoofdstuk": 6,
+    "labo": 3,
+    "titel": "H6: Arrays",
+    "subtitel": "Labo 3 · week 9 · List en foreach",
+    "pdf": "h6-labo3-list-foreach.pdf",
+    "week": 9,
+    "vak": "bp"
+  },
+  {
+    "map": "bp/h6-labo4",
+    "hoofdstuk": 6,
+    "labo": 4,
+    "titel": "H6: Arrays",
+    "subtitel": "Labo 4 · week 9 · herhaling List en foreach",
+    "pdf": "h6-labo4-herhaling-foreach.pdf",
+    "week": 9,
+    "vak": "bp"
+  },
+  {
+    "map": "bp/h7-labo1",
+    "hoofdstuk": 7,
+    "labo": 1,
+    "titel": "H7: Methoden",
+    "subtitel": "Labo 1 · week 10 · methoden en parameters",
+    "pdf": "h7-labo1-methoden.pdf",
+    "week": 10,
+    "vak": "bp"
+  },
+  {
+    "map": "bp/h7-labo2",
+    "hoofdstuk": 7,
+    "labo": 2,
+    "titel": "H7: Methoden",
+    "subtitel": "Labo 2 · week 10 · returnwaarden",
+    "pdf": "h7-labo2-returnwaarden.pdf",
+    "week": 10,
+    "vak": "bp"
+  },
+  {
+    "map": "bp/h9-labo1",
+    "hoofdstuk": 9,
+    "labo": 1,
+    "titel": "H9: Meerdimensionaal werken",
+    "subtitel": "Labo 1 · week 11 · 2D-arrays en geneste loops",
+    "pdf": "h9-labo1-2d-arrays.pdf",
+    "week": 11,
+    "vak": "bp"
   }
 ]

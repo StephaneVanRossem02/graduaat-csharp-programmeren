@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Robot-arena</title>
+<style>
+  :root {
+    --orange: #e05700;
+    --orange-licht: #fff4e5;
+    --petrol: #0f6e78;
+    --tekst: #1f1f1f;
+    --grijs: #6b6b6b;
+    --rand: #e3e3e3;
+    --groen: #2e8540;
+    --rood: #c62828;
+    --mijn: #e05700;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--tekst);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  header {
+    background: linear-gradient(135deg, #e05700 0%, #fd9702 100%);
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+  }
+  header .score { font-variant-numeric: tabular-nums; }
+  main { flex: 1; padding: 12px 16px 16px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .screen[hidden] { display: none; }
+  h1 { font-size: 1.4rem; margin: 8px 0 16px; }
+  h2 { font-size: 1.1rem; margin: 4px 0 8px; }
+  p { line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.2rem;
+    padding: 12px;
+    border: 2px solid var(--rand);
+    border-radius: 10px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  input:focus { outline: none; border-color: var(--orange); }
+  #code { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; }
+  button { font: inherit; -webkit-tap-highlight-color: transparent; }
+  button.groot {
+    width: 100%;
+    margin-top: 14px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--orange);
+    color: #ffffff;
+  }
+  button.groot.klaar { background: var(--groen); }
+  button.groot:disabled { opacity: 0.45; }
+  button.link {
+    background: none;
+    border: 0;
+    color: var(--grijs);
+    text-decoration: underline;
+    margin-top: 24px;
+  }
+  .melding { color: var(--rood); font-weight: 600; min-height: 1.4em; }
+  .midden { text-align: center; padding-top: 10vh; }
+  .groot-icoon { font-size: 4rem; line-height: 1; }
+  .klein { color: var(--grijs); font-size: 0.95rem; }
+  .bol { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; vertical-align: -0.08em; margin-right: 0.3em; }
+  .klok {
+    float: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--orange-licht);
+    border: 2px solid var(--orange);
+    color: var(--orange);
+    border-radius: 999px;
+    padding: 2px 12px;
+  }
+  .wie { margin: 0 0 8px; font-size: 1rem; }
+  canvas.kaart { display: block; width: 100%; border-radius: 8px; background: #faf7f2; border: 1px solid var(--rand); }
+  .programma {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border-radius: 10px;
+    padding: 8px 0;
+    margin: 10px 0;
+    font-size: 1.05rem;
+  }
+  .regel { display: flex; align-items: center; min-height: 2.1em; padding: 0 10px; }
+  .regel .nr { width: 1.8em; color: #858585; text-align: right; margin-right: 0.8em; }
+  .regel .oproep { flex: 1; }
+  .regel .oproep b { color: #dcdcaa; font-weight: 400; }
+  .regel .oproep i { color: #b5cea8; font-style: normal; }
+  .regel .oproep u { color: #c586c0; text-decoration: none; }
+  .regel .oproep small { display: block; color: #6a9955; font-size: 0.8em; }
+  .regel.lang .oproep { font-size: 0.9em; }
+  .regel .weg { background: none; border: 0; color: #9a9a9a; font-size: 1rem; padding: 4px 8px; }
+  .regel.leeg .oproep { color: #5a5a5a; }
+  .regel.nu { background: #264f78; }
+  .regel.gedaan .oproep { opacity: 0.55; }
+  .knoppen { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .knoppen button {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: 0.95rem;
+    padding: 12px 4px;
+    border-radius: 10px;
+    border: 2px solid var(--petrol);
+    background: #e6f3f4;
+    color: #0b525a;
+    font-weight: 700;
+  }
+  .knoppen button.schiet { border-color: var(--rood); background: #fdecea; color: #9b1c1c; }
+  .knoppen button.breed { grid-column: 1 / -1; border-color: #7a4fa3; background: #f3ecfa; color: #4b2a6e; }
+  .knoppen button:disabled { opacity: 0.4; }
+  .rij { display: flex; gap: 8px; }
+  .rij button { flex: 1; }
+  button.wis { margin-top: 14px; padding: 14px; border-radius: 10px; border: 2px solid var(--rand); background: #ffffff; color: var(--grijs); font-weight: 700; }
+  .uitleg { margin: 8px 0 0; font-size: 0.9rem; color: var(--grijs); }
+  ul.stats { list-style: none; padding: 0; margin: 12px auto; max-width: 320px; text-align: left; }
+  ul.stats li { padding: 6px 0; border-bottom: 1px solid var(--rand); display: flex; justify-content: space-between; }
+  ol.top { padding-left: 0; list-style: none; }
+  ol.top li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rand);
+    font-size: 1.1rem;
+  }
+  ol.top li span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <span id="kop-titel">🤖 Robot-arena</span>
+  <span class="score" id="kop-score"></span>
+</header>
+<main>
+  <section class="screen" id="join">
+    <h1>Doe mee</h1>
+    <form id="join-form" autocomplete="off">
+      <label for="code">Code op het scherm</label>
+      <input id="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" required>
+      <label for="name">Je bijnaam</label>
+      <input id="name" maxlength="16" spellcheck="false" required>
+      <p class="klein">Gebruik een bijnaam, niet je echte naam. Iedereen ziet hem op het scherm.</p>
+      <p class="melding" id="join-melding"></p>
+      <button class="groot" type="submit">Doe mee</button>
+    </form>
+  </section>
+
+  <section class="screen midden" id="wait" hidden>
+    <div class="groot-icoon">🤖</div>
+    <h1 id="wait-titel">Je zit erin!</h1>
+    <p id="wait-tekst">Kijk naar het scherm. Zodra de ronde start, programmeer je hier je robot.</p>
+    <p class="klein" id="wait-naam"></p>
+    <button class="link" type="button" id="andere-naam">Andere bijnaam of code</button>
+  </section>
+
+  <section class="screen" id="plan" hidden>
+    <span class="klok" id="klok"></span>
+    <h2 id="plan-titel">Ronde 1</h2>
+    <p class="wie" id="wie"></p>
+    <canvas class="kaart" id="kaart"></canvas>
+    <div class="programma" id="programma"></div>
+    <div class="knoppen" id="knoppen"></div>
+    <div class="rij">
+      <button class="wis" type="button" id="wis">⌫ Wis laatste</button>
+    </div>
+    <button class="groot" type="button" id="klaar">✔ Klaar</button>
+    <p class="uitleg"><code>TurnLeft()</code> en <code>TurnRight()</code> draaien vanuit je robot gezien.<span id="uitleg-shoot"> <code>Shoot()</code> schiet recht vooruit.</span></p>
+    <p class="uitleg" id="uitleg-maze" hidden><code>CountFreeSteps()</code> geeft het aantal vrije vakjes voor je robot terug. <code>GetStarDistance()</code> geeft de afstand tot de ster recht voor je terug, of 0. <code>IsBugAhead()</code> geeft <code>true</code> als er een bug recht voor je zit.<br>🐛 Bugs kruipen naar de dichtstbijzijnde robot: een beet kost een ❤️. Blijf staan op een 🔍 en je hebt 3 oproepen lang de debugger: dan vang jij de bugs, +25.</p>
+    <p class="uitleg" id="uitleg-return" hidden><code>CountFreeSteps()</code> geeft het aantal vrije vakjes voor je robot terug. <code>GetStarDistance()</code> geeft de afstand tot de ster recht voor je terug, of 0. <code>IsRobotAhead()</code> geeft <code>true</code> als er een robot in je schootslijn staat. Een gemiste <code>Shoot()</code> kost 5 punten.</p>
+  </section>
+
+  <section class="screen" id="run" hidden>
+    <h2>👀 Kijk naar het scherm</h2>
+    <p class="klein">Jouw programma loopt nu, regel per regel.</p>
+    <div class="programma" id="run-programma"></div>
+  </section>
+
+  <section class="screen midden" id="result" hidden>
+    <div class="groot-icoon" id="r-icoon"></div>
+    <h1 id="r-titel"></h1>
+    <ul class="stats" id="r-stats"></ul>
+    <p id="r-score"></p>
+  </section>
+
+  <section class="screen" id="leaderboard" hidden>
+    <h1>🏆 Scorebord</h1>
+    <ol class="top" id="lb-lijst"></ol>
+    <p id="lb-jij"></p>
+  </section>
+
+  <section class="screen midden" id="status" hidden>
+    <div class="groot-icoon" id="s-icoon">🔌</div>
+    <h1 id="s-titel">Verbinden...</h1>
+    <p id="s-uitleg"></p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var STORE = "robotarena-speler";
+  var LENGTH = 5;
+  var END_REASON = "De arena is gesloten";
+  // De knoppen zijn methodeoproepen, in stukjes gekleurd zoals in Visual Studio:
+  // b = methode (geel), i = getal (groen), u = sleutelwoord (paars), "" = gewone tekst.
+  var COMMANDS = [
+    { id: "step1", parts: [["b", "Step"], ["", "("], ["i", "1"], ["", ");"]] },
+    { id: "step2", parts: [["b", "Step"], ["", "("], ["i", "2"], ["", ");"]] },
+    { id: "step3", parts: [["b", "Step"], ["", "("], ["i", "3"], ["", ");"]] },
+    { id: "left", parts: [["b", "TurnLeft"], ["", "();"]] },
+    { id: "right", parts: [["b", "TurnRight"], ["", "();"]] },
+    { id: "shoot", parts: [["b", "Shoot"], ["", "();"]], shoot: true },
+    { id: "stepFree", parts: [["b", "Step"], ["", "("], ["b", "CountFreeSteps"], ["", "());"]], wide: true },
+    { id: "stepStar", parts: [["b", "Step"], ["", "("], ["b", "GetStarDistance"], ["", "());"]], wide: true },
+    { id: "shootIf", parts: [["u", "if"], ["", " ("], ["b", "IsRobotAhead"], ["", "()) "], ["b", "Shoot"], ["", "();"]], wide: true, shoot: true },
+    { id: "bugIf", parts: [["u", "if"], ["", " ("], ["b", "IsBugAhead"], ["", "()) "], ["b", "TurnLeft"], ["", "();"]], wide: true }
+  ];
+  var BY_ID = {};
+  COMMANDS.forEach(function (command) {
+    BY_ID[command.id] = command;
+  });
+  var ARROWS = ["▲", "▶", "▼", "◀"];
+  var WORDS = ["naar boven", "naar rechts", "naar onder", "naar links"];
+
+  var socket = null;
+  var retry = 0;
+  var stopped = false;
+  var timer = null;
+  var me = load();
+  var program = [];
+  var values = [];
+  var shownCommands = "";
+  var ready = false;
+  var plan = null;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function store() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(me));
+    } catch (e) {
+      // privévenster: dan maar zonder onthouden
+    }
+  }
+
+  function show(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].hidden = screens[i].id !== id;
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function status(icon, title, text) {
+    $("s-icoon").textContent = icon;
+    $("s-titel").textContent = title;
+    $("s-uitleg").textContent = text || "";
+    show("status");
+  }
+
+  // Het doolhof is een eigen spel, met een eigen titel.
+  var currentLevel = "basis";
+
+  function setGame(level) {
+    currentLevel = level || "basis";
+    var maze = level === "maze";
+    $("kop-titel").textContent = maze ? "🐛 Het doolhof" : "🤖 Robot-arena";
+    document.title = maze ? "Het doolhof" : "Robot-arena";
+  }
+
+  function setScore(score) {
+    $("kop-score").textContent = typeof score === "number" ? score + " punten" : "";
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function send(message) {
+    if (socket && socket.readyState === 1) {
+      socket.send(JSON.stringify(message));
+    }
+  }
+
+  function connect() {
+    stopped = false;
+    status("🔌", "Verbinden...", "");
+    try {
+      socket = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/arena/" + encodeURIComponent(me.code) + "/ws?role=player");
+    } catch (e) {
+      status("⚠️", "Verbinden lukt niet", "Controleer je internet en probeer opnieuw.");
+      return;
+    }
+    socket.onopen = function () {
+      retry = 0;
+      socket.send(JSON.stringify({ type: "join", playerId: me.playerId || null, name: me.name || "" }));
+    };
+    socket.onmessage = function (event) {
+      var message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (e) {
+        return;
+      }
+      handle(message);
+    };
+    socket.onclose = function (event) {
+      stopTimer();
+      if (stopped) {
+        return;
+      }
+      if (event.reason === END_REASON) {
+        me = {};
+        try {
+          localStorage.removeItem(STORE);
+        } catch (e) {
+          // niets bewaard
+        }
+        status("🏁", END_REASON, "Bedankt om mee te spelen!");
+        return;
+      }
+      retry = Math.min(retry + 1, 6);
+      status("🔌", "Verbinding kwijt", "Opnieuw verbinden...");
+      setTimeout(connect, retry * 1000);
+    };
+  }
+
+  function handle(message) {
+    if (message.type === "welcome") {
+      me.playerId = message.playerId;
+      me.name = message.name;
+      me.color = message.color;
+      store();
+      setGame(message.level);
+      setScore(message.score);
+      $("wait-titel").textContent = "Je zit erin!";
+      $("wait-tekst").textContent = "Kijk naar het scherm. Zodra de ronde start, programmeer je hier je robot.";
+      var name = $("wait-naam");
+      name.textContent = "";
+      var dot = el("span", "bol");
+      dot.style.background = message.color;
+      name.appendChild(dot);
+      name.appendChild(document.createTextNode("Je robot: " + message.name));
+      show("wait");
+    } else if (message.type === "plan") {
+      startPlan(message);
+    } else if (message.type === "run") {
+      stopTimer();
+      program = (message.cmds || []).slice();
+      values = [];
+      renderProgram($("run-programma"), false, -1);
+      show("run");
+    } else if (message.type === "tick") {
+      values[message.index] = message.value;
+      renderProgram($("run-programma"), false, message.index);
+    } else if (message.type === "watch") {
+      stopTimer();
+      $("wait-titel").textContent = "Even geduld";
+      $("wait-tekst").textContent = message.message;
+      show("wait");
+    } else if (message.type === "roundResult") {
+      showResult(message);
+    } else if (message.type === "leaderboard") {
+      showLeaderboard(message);
+    } else if (message.type === "idle") {
+      stopTimer();
+      $("wait-titel").textContent = "Klaar voor de volgende ronde";
+      show("wait");
+    } else if (message.type === "error") {
+      stopped = true;
+      if (socket) {
+        socket.close();
+      }
+      me.playerId = null;
+      store();
+      $("join-melding").textContent = message.message || "Er liep iets mis.";
+      show("join");
+    }
+  }
+
+  // ---------- Plannen ----------
+
+  function startPlan(message) {
+    plan = message;
+    program = (message.cmds || []).slice(0, LENGTH);
+    ready = !!message.ready;
+    $("plan-titel").textContent = "Ronde " + message.round + ": programmeer je robot";
+    var mine = myRobot();
+    var who = $("wie");
+    who.textContent = "";
+    if (mine) {
+      var dot = el("span", "bol");
+      dot.style.background = mine.color;
+      who.appendChild(dot);
+      who.appendChild(document.createTextNode(mine.name + " kijkt " + WORDS[mine.dir] + " " + ARROWS[mine.dir] + " · " + "❤️".repeat(mine.lives)));
+    }
+    setGame(message.level);
+    makeButtons(message.commands || ["step1", "step2", "step3", "left", "right", "shoot"]);
+    $("uitleg-return").hidden = message.level !== "return";
+    $("uitleg-shoot").hidden = message.level === "maze";
+    $("uitleg-maze").hidden = message.level !== "maze";
+    show("plan");
+    drawMap();
+    renderPlan();
+
+    stopTimer();
+    var left = message.remaining;
+    var clock = $("klok");
+    clock.textContent = left + " s";
+    timer = setInterval(function () {
+      left--;
+      clock.textContent = Math.max(0, left) + " s";
+      if (left <= 0) {
+        stopTimer();
+        clock.textContent = "tijd!";
+        ready = true;
+        renderPlan();
+      }
+    }, 1000);
+  }
+
+  function myRobot() {
+    if (!plan) {
+      return null;
+    }
+    for (var i = 0; i < plan.board.robots.length; i++) {
+      if (plan.board.robots[i].n === plan.me) {
+        return plan.board.robots[i];
+      }
+    }
+    return null;
+  }
+
+  function callText(node, command) {
+    node.textContent = "";
+    command.parts.forEach(function (part) {
+      if (part[0]) {
+        node.appendChild(el(part[0], "", part[1]));
+      } else {
+        node.appendChild(document.createTextNode(part[1]));
+      }
+    });
+  }
+
+  // Wat gaf de methode terug? Onder de regel, als commentaar.
+  function valueText(id, value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+    if (id === "shootIf") {
+      return value ? "// gaf true terug: schieten!" : "// gaf false terug: niet geschoten";
+    }
+    if (id === "bugIf") {
+      return value ? "// gaf true terug: gedraaid!" : "// gaf false terug: niet gedraaid";
+    }
+    return "// gaf " + value + " terug";
+  }
+
+  function plainText(command) {
+    return command.parts.map(function (part) {
+      return part[1];
+    }).join("").replace(/;$/, "");
+  }
+
+  // De knoppen hangen af van het level: de server zegt welke oproepen mogen.
+  function makeButtons(ids) {
+    var signature = ids.join(",");
+    if (signature === shownCommands) {
+      return;
+    }
+    shownCommands = signature;
+    var box = $("knoppen");
+    box.textContent = "";
+    ids.forEach(function (id) {
+      var command = BY_ID[id];
+      if (!command) {
+        return;
+      }
+      var classes = [];
+      if (command.shoot) {
+        classes.push("schiet");
+      }
+      if (command.wide) {
+        classes.push("breed");
+      }
+      var button = el("button", classes.join(" "));
+      button.type = "button";
+      button.textContent = plainText(command);
+      button.addEventListener("click", function () {
+        add(command.id);
+      });
+      box.appendChild(button);
+    });
+  }
+
+  function renderProgram(box, editable, current) {
+    box.textContent = "";
+    for (var i = 0; i < LENGTH; i++) {
+      var line = el("div", "regel");
+      line.appendChild(el("span", "nr", String(i + 1)));
+      var call = el("span", "oproep");
+      var command = BY_ID[program[i]];
+      if (command) {
+        callText(call, command);
+        if (command.wide) {
+          line.classList.add("lang");
+        }
+        var returned = editable ? "" : valueText(command.id, values[i]);
+        if (returned && current >= i) {
+          call.appendChild(el("small", "", returned));
+        }
+      } else {
+        line.classList.add("leeg");
+        call.textContent = editable && i === program.length ? "// kies een oproep" : "// niets";
+      }
+      if (i === current) {
+        line.classList.add("nu");
+      } else if (current > i) {
+        line.classList.add("gedaan");
+      }
+      line.appendChild(call);
+      if (editable && command && !ready) {
+        var remove = el("button", "weg", "✕");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Regel " + (i + 1) + " wissen");
+        remove.addEventListener("click", removeAt.bind(null, i));
+        line.appendChild(remove);
+      }
+      box.appendChild(line);
+    }
+  }
+
+  function renderPlan() {
+    renderProgram($("programma"), true, -1);
+    var full = program.length >= LENGTH;
+    var buttons = $("knoppen").querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = ready || full;
+    }
+    $("wis").disabled = ready || program.length === 0;
+    var done = $("klaar");
+    done.textContent = ready ? "✏️ Toch nog aanpassen" : "✔ Klaar";
+    done.classList.toggle("klaar", !ready);
+    done.disabled = $("klok").textContent === "tijd!";
+  }
+
+  function update() {
+    renderPlan();
+    send({ type: "program", cmds: program, ready: ready });
+  }
+
+  function add(id) {
+    if (ready || program.length >= LENGTH) {
+      return;
+    }
+    program.push(id);
+    update();
+  }
+
+  function removeAt(index) {
+    if (ready) {
+      return;
+    }
+    program.splice(index, 1);
+    update();
+  }
+
+  // Een kleine kaart van het bord, met je eigen robot groot.
+  function drawMap() {
+    var mine = myRobot();
+    var board = plan.board;
+    var canvas = $("kaart");
+    var width = canvas.clientWidth || 320;
+    var cell = width / board.w;
+    var height = cell * board.h;
+    var ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.height = height + "px";
+    var g = canvas.getContext("2d");
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    g.fillStyle = "#faf7f2";
+    g.fillRect(0, 0, width, height);
+    g.strokeStyle = "#ece5da";
+    g.lineWidth = 1;
+    for (var x = 0; x <= board.w; x++) {
+      g.beginPath();
+      g.moveTo(x * cell, 0);
+      g.lineTo(x * cell, height);
+      g.stroke();
+    }
+    for (var y = 0; y <= board.h; y++) {
+      g.beginPath();
+      g.moveTo(0, y * cell);
+      g.lineTo(width, y * cell);
+      g.stroke();
+    }
+    var maze = board.level === "maze";
+    g.fillStyle = maze ? "#1a9aa6" : "#8b6b4a";
+    board.crates.forEach(function (crate) {
+      if (maze) {
+        g.fillRect(crate[0] * cell, crate[1] * cell, cell, cell);
+      } else {
+        g.fillRect(crate[0] * cell + 1, crate[1] * cell + 1, cell - 2, cell - 2);
+      }
+    });
+    g.font = Math.round(cell * (maze ? 0.6 : 0.75)) + "px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    board.stars.forEach(function (star) {
+      g.fillText("⭐", (star[0] + 0.5) * cell, (star[1] + 0.55) * cell);
+    });
+    g.font = Math.round(cell * 0.8) + "px sans-serif";
+    (board.powers || []).forEach(function (power) {
+      g.fillText("🔍", (power[0] + 0.5) * cell, (power[1] + 0.55) * cell);
+    });
+    (board.bugs || []).forEach(function (bug) {
+      g.fillText("🐛", (bug[0] + 0.5) * cell, (bug[1] + 0.55) * cell);
+    });
+    board.robots.forEach(function (robot) {
+      if (!robot.alive || (mine && robot.n === mine.n)) {
+        return;
+      }
+      drawRobot(g, robot, cell, "#b9b9b9", 0.3);
+    });
+    if (mine) {
+      g.strokeStyle = mine.color;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc((mine.x + 0.5) * cell, (mine.y + 0.5) * cell, cell * 0.62, 0, Math.PI * 2);
+      g.stroke();
+      drawRobot(g, mine, cell, mine.color, 0.42);
+    }
+  }
+
+  function drawRobot(g, robot, cell, color, size) {
+    var cx = (robot.x + 0.5) * cell;
+    var cy = (robot.y + 0.5) * cell;
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(cx, cy, cell * size, 0, Math.PI * 2);
+    g.fill();
+    var angle = (robot.dir - 1) * Math.PI / 2;
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.moveTo(cx + Math.cos(angle) * cell * size * 0.85, cy + Math.sin(angle) * cell * size * 0.85);
+    g.lineTo(cx + Math.cos(angle + 2.4) * cell * size * 0.55, cy + Math.sin(angle + 2.4) * cell * size * 0.55);
+    g.lineTo(cx + Math.cos(angle - 2.4) * cell * size * 0.55, cy + Math.sin(angle - 2.4) * cell * size * 0.55);
+    g.closePath();
+    g.fill();
+  }
+
+  // ---------- Na de ronde ----------
+
+  function showResult(result) {
+    stopTimer();
+    setScore(result.score);
+    var list = $("r-stats");
+    list.textContent = "";
+    if (!result.played) {
+      $("r-icoon").textContent = "👀";
+      $("r-titel").textContent = "Ronde " + result.round + " gezien";
+    } else {
+      var stat = result.stat;
+      $("r-icoon").textContent = !result.alive ? "💥" : stat.points > 0 ? "🎉" : "🤖";
+      $("r-titel").textContent = stat.points > 0 ? "+" + stat.points + " punten" : stat.points < 0 ? stat.points + " punten" : "Geen punten deze ronde";
+      var maze = currentLevel === "maze";
+      var rows = maze ? [["⭐ sterren", stat.stars, stat.stars * 15]] : [
+        ["⭐ sterren", stat.stars, stat.stars * 15],
+        ["🎯 raak geschoten", stat.hits, stat.hits * 10],
+        ["💥 uitgeschakeld", stat.knockouts, stat.knockouts * 20]
+      ];
+      if (stat.bugs > 0 || maze) {
+        rows.push(["🐛 bugs gevangen", stat.bugs, stat.bugs * 25]);
+      }
+      if (stat.misses > 0) {
+        rows.push(["🔋 laser gemist", stat.misses, -stat.misses * (result.missCost || 5)]);
+      }
+      rows.forEach(function (row) {
+        var item = el("li");
+        item.appendChild(el("span", "", row[0] + ": " + row[1]));
+        item.appendChild(el("span", "", (row[2] < 0 ? "" : "+") + row[2]));
+        list.appendChild(item);
+      });
+      var hit = el("li");
+      hit.appendChild(el("span", "", maze ? "🐛 gebeten: " + (stat.bitten || 0) : "❤️ geraakt: " + stat.hitBy + (stat.bitten ? ", gebeten: " + stat.bitten : "")));
+      hit.appendChild(el("span", "", result.alive ? "nog " + result.lives + " ❤️" : "uitgeschakeld"));
+      list.appendChild(hit);
+    }
+    $("r-score").textContent = "Je hebt " + result.score + " punten. Plaats " + result.rank + " van " + result.total + ".";
+    show("result");
+  }
+
+  function showLeaderboard(board) {
+    stopTimer();
+    setScore(board.score);
+    var list = $("lb-lijst");
+    list.textContent = "";
+    var medals = ["🥇", "🥈", "🥉", "4.", "5."];
+    board.top.forEach(function (entry, index) {
+      var item = el("li");
+      item.appendChild(el("span", "", medals[index] + " " + entry.name));
+      item.appendChild(el("span", "", String(entry.score)));
+      list.appendChild(item);
+    });
+    $("lb-jij").textContent = "Jij: plaats " + board.rank + " van " + board.total + ", " + board.score + " punten.";
+    show("leaderboard");
+  }
+
+  // ---------- Meedoen ----------
+
+  function startJoin(code, name) {
+    var message = $("join-melding");
+    message.textContent = "";
+    fetch("/api/arena/" + encodeURIComponent(code))
+      .then(function (response) {
+        if (!response.ok) {
+          message.textContent = "Die code bestaat niet (meer). Kijk nog eens naar het scherm.";
+          return;
+        }
+        if (me.code !== code) {
+          me.playerId = null;
+        }
+        me.code = code;
+        me.name = name;
+        store();
+        history.replaceState(null, "", "/arena?c=" + code);
+        connect();
+      })
+      .catch(function () {
+        message.textContent = "Geen verbinding. Controleer je internet.";
+      });
+  }
+
+  $("wis").addEventListener("click", function () {
+    removeAt(program.length - 1);
+  });
+
+  $("klaar").addEventListener("click", function () {
+    ready = !ready;
+    update();
+  });
+
+  window.addEventListener("resize", function () {
+    if (plan && !$("plan").hidden) {
+      drawMap();
+    }
+  });
+
+  $("join-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var code = $("code").value.trim().toUpperCase();
+    var name = $("name").value.trim();
+    if (!/^[A-Z0-9]{5}$/.test(code)) {
+      $("join-melding").textContent = "De code heeft 5 tekens.";
+      return;
+    }
+    if (!name) {
+      $("join-melding").textContent = "Kies een bijnaam.";
+      return;
+    }
+    startJoin(code, name);
+  });
+
+  $("andere-naam").addEventListener("click", function () {
+    stopped = true;
+    if (socket) {
+      socket.close();
+    }
+    me = {};
+    store();
+    $("code").value = new URLSearchParams(location.search).get("c") || "";
+    $("name").value = "";
+    show("join");
+  });
+
+  var urlCode = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
+  $("code").value = urlCode;
+  $("name").value = me.name || "";
+  if (urlCode && me.code === urlCode && me.playerId) {
+    connect();
+  } else {
+    show("join");
+    if (urlCode) {
+      $("name").focus();
+    }
+  }
+})();
+</script>
+</body>
+</html>

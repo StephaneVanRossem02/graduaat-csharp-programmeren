@@ -1,0 +1,16 @@
+{
+  "name": "live-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live quiz voor de slides van Basis Programmeren en OOP",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

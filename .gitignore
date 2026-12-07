@@ -33,3 +33,6 @@ worker/oplossingen.json
 
 # Quarto-slides per labo: lokaal houden, niet pushen
 /slides/
+
+# Lokale Supabase CLI-bestanden
+supabase/.temp/
