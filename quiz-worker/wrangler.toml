@@ -1,0 +1,78 @@
+name = "live-quiz"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+
+# Live quiz voor de slides: de docent drukt Q op een quizslide, studenten scannen de QR-code
+# en antwoorden op hun gsm. Elke quiz (een "kamer" met een code van 5 tekens) is een
+# Durable Object. Kamers ruimen zichzelf op na 8 uur. Er wordt alleen een bijnaam bewaard,
+# geen namen, e-mails of IP-adressen.
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "QuizRoom"
+
+# Robot-arena: zelfde Worker, eigen kamers. Studenten surfen naar /arena.
+[[durable_objects.bindings]]
+name = "ARENAS"
+class_name = "ArenaRoom"
+
+# Aanval & verdediging (Testing & Security, les 9): zelfde Worker, eigen kamers. Studenten surfen naar /duel.
+[[durable_objects.bindings]]
+name = "DUELS"
+class_name = "DuelRoom"
+
+# Jij bent de mock server (Testing & Security, les 10): zelfde Worker, eigen kamers.
+# Docent: /mock/host. Studenten: /mock.
+[[durable_objects.bindings]]
+name = "MOCKS"
+class_name = "MockRoom"
+
+# Zeeslag (Basis Programmeren, H9 2D-arrays): zelfde Worker, eigen kamers. Studenten surfen naar /zeeslag.
+[[durable_objects.bindings]]
+name = "BATTLES"
+class_name = "BattleRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuizRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ArenaRoom"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["DuelRoom"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["MockRoom"]
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["BattleRoom"]
+
+# Een kamer maken kan alleen met het docentenwachtwoord, en hoogstens 10 keer per minuut per IP.
+[[ratelimits]]
+name = "ROOM_CREATE"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Secret:
+#   HOST_SECRET  -> het wachtwoord dat de slides vragen om een quiz te starten.
+#                   Zonder secret kan niemand een quiz starten (403).
+#
+# Eerste keer:   npm install
+#                npx wrangler deploy
+#                npx wrangler secret put HOST_SECRET
+#
+# Lokaal testen: npx wrangler dev --port 8787   (HOST_SECRET in quiz-worker/.dev.vars, niet in git)
+#                en open een deck met ?quiz=http://localhost:8787 achter de URL.

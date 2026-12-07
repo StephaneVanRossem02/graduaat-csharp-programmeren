@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Zeeslag</title>
+<style>
+  :root {
+    --orange: #e05700;
+    --orange-licht: #fff4e5;
+    --petrol: #0f6e78;
+    --zee: #1a5f8f;
+    --tekst: #1f1f1f;
+    --grijs: #6b6b6b;
+    --rand: #e3e3e3;
+    --groen: #2e8540;
+    --rood: #c62828;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--tekst);
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  header {
+    background: linear-gradient(135deg, #1a5f8f 0%, #2d8bc9 100%);
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+  }
+  header .score { font-variant-numeric: tabular-nums; }
+  main { flex: 1; padding: 12px 16px 16px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .screen[hidden] { display: none; }
+  h1 { font-size: 1.4rem; margin: 8px 0 16px; }
+  h2 { font-size: 1.1rem; margin: 4px 0 8px; }
+  p { line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.2rem;
+    padding: 12px;
+    border: 2px solid var(--rand);
+    border-radius: 10px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  input:focus { outline: none; border-color: var(--zee); }
+  #code { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; }
+  button { font: inherit; -webkit-tap-highlight-color: transparent; }
+  button.groot {
+    width: 100%;
+    margin-top: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--orange);
+    color: #ffffff;
+  }
+  button.groot.klaar { background: var(--groen); }
+  button.groot:disabled { opacity: 0.45; }
+  button.link { background: none; border: 0; color: var(--grijs); text-decoration: underline; margin-top: 24px; }
+  .melding { color: var(--rood); font-weight: 600; min-height: 1.4em; margin: 6px 0 0; }
+  .midden { text-align: center; padding-top: 10vh; }
+  .groot-icoon:empty { display: none; }
+  .teken { width: 76px; height: 76px; border-radius: 18px; margin: 0 auto; display: grid; place-items: center; background: #15476d; }
+  .teken::after { content: ""; }
+  .teken.raak::after { width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle, #ffd166 0 28%, #ff6a3d 30% 100%); box-shadow: 0 0 18px rgba(255, 106, 61, 0.8); }
+  .teken.mis::after { width: 26%; height: 26%; border-radius: 50%; background: rgba(255, 255, 255, 0.7); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.15), 0 0 0 20px rgba(255, 255, 255, 0.07); }
+  .teken.wrak { background: repeating-linear-gradient(45deg, #2b3540 0 6px, #3a4651 6px 12px); }
+  .teken.wrak::after { width: 46%; height: 46%; background: linear-gradient(45deg, transparent 40%, #ff6a3d 40% 60%, transparent 60%), linear-gradient(-45deg, transparent 40%, #ff6a3d 40% 60%, transparent 60%); }
+  .teken.zinken::after { width: 60%; height: 60%; border-radius: 50%; border: 6px solid #ffd166; box-sizing: border-box; background: linear-gradient(#ffd166, #ffd166) center / 6px 100% no-repeat, linear-gradient(#ffd166, #ffd166) center / 100% 6px no-repeat; }
+  .teken.win { background: #e05700; }
+  .teken.win::after { width: 60%; height: 60%; background: #ffffff; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .teken.niets { background: #d6dde3; }
+  .teken.niets::after { width: 40%; height: 6px; border-radius: 3px; background: #9aa4ab; }
+  .teken { animation: teken-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  @keyframes teken-in { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  ol.top .nr { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #e3f0f9; color: #0f3f60; font-size: 0.85em; font-weight: 800; margin-right: 8px; }
+  .tag { font-size: 0.75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .tag.drijft { background: #e3f0f9; color: #1a5f8f; }
+  .tag.weg { background: #eceff1; color: #6b6b6b; }
+  .klein { color: var(--grijs); font-size: 0.95rem; }
+  .klok {
+    float: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--orange-licht);
+    border: 2px solid var(--orange);
+    color: var(--orange);
+    border-radius: 999px;
+    padding: 2px 12px;
+  }
+
+  /* De zee: enkel om te kijken. Kiezen doe je met de knoppen. */
+  .zee { display: grid; gap: 1px; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .zee div { aspect-ratio: 1; display: grid; place-items: center; font-size: 0.62rem; line-height: 1; border-radius: 2px; overflow: hidden; }
+  .zee .kop { color: var(--grijs); font-weight: 700; font-size: 0.55rem; }
+  .zee .kop.rij { color: var(--orange); }
+  .zee .kop.kol { color: var(--petrol); }
+  .zee .mis::after, .zee .raak::after, .zee .eigen.geraakt::after { content: ""; }
+  .zee .water, .zee .mis, .zee .raak { background: #15476d; }
+  .zee .mis::after { width: 28%; height: 28%; border-radius: 50%; background: rgba(255, 255, 255, 0.65); }
+  .zee .raak::after { width: 58%; height: 58%; border-radius: 50%; background: #ff6a3d; }
+  .zee .wrak { background: repeating-linear-gradient(45deg, #2b3540 0 3px, #3a4651 3px 6px); }
+  .zee .eigen { background: #e6edf3; }
+  .zee .eigen.ander { opacity: 0.55; }
+  .modus button.klaar-schip::after { content: " ✓"; }
+  .zee .eigen.geraakt::after { width: 58%; height: 58%; border-radius: 50%; background: #ff6a3d; }
+  .zee .lijn { box-shadow: inset 0 0 0 99px rgba(224, 87, 0, 0.22); }
+  .zee .gekozen { outline: 2px solid var(--orange); outline-offset: -1px; z-index: 1; box-shadow: inset 0 0 0 99px rgba(224, 87, 0, 0.55); }
+  .zee .fout { box-shadow: inset 0 0 0 99px rgba(198, 40, 40, 0.6); }
+
+  .modus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+  .modus[hidden] { display: none; }
+  .modus button { padding: 10px; border-radius: 10px; border: 2px solid var(--rand); background: #ffffff; font-weight: 700; font-size: 1rem; color: var(--grijs); }
+  .modus button.aan { border-color: var(--zee); background: #e3f0f9; color: #0f3f60; }
+  .kiezer { margin-top: 8px; }
+  .kiezer .titel { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+  .kiezer .titel.rij { color: var(--orange); }
+  .kiezer .titel.kol { color: var(--petrol); }
+  .getallen { display: grid; gap: 4px; }
+  .getallen button {
+    padding: 8px 0;
+    border-radius: 8px;
+    border: 2px solid var(--rand);
+    background: #ffffff;
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .getallen.rij button.aan { border-color: var(--orange); background: var(--orange); color: #ffffff; }
+  .getallen.kol button.aan { border-color: var(--petrol); background: var(--petrol); color: #ffffff; }
+
+  .regelcode {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    min-height: 2.6em;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .regelcode u { color: #569cd6; text-decoration: none; }
+  .regelcode b { color: #9cdcfe; font-weight: 400; }
+  .regelcode i { color: #b5cea8; font-style: normal; }
+  .regelcode em { color: #6a9955; font-style: normal; }
+  .uitleg { margin: 10px 0 0; font-size: 0.9rem; color: var(--grijs); }
+  .hint { margin: 6px 0 4px; font-size: 0.9rem; font-weight: 600; text-align: center; }
+  ol.top { padding-left: 0; list-style: none; }
+  ol.top li { display: flex; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--rand); font-size: 1.1rem; }
+  ol.top li span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <span>Zeeslag</span>
+  <span class="score" id="kop-score"></span>
+</header>
+<main>
+  <section class="screen" id="join">
+    <h1>Doe mee</h1>
+    <form id="join-form" autocomplete="off">
+      <label for="code">Code op het scherm</label>
+      <input id="code" maxlength="5" inputmode="text" autocapitalize="characters" spellcheck="false" required>
+      <label for="name">Je bijnaam</label>
+      <input id="name" maxlength="16" spellcheck="false" required>
+      <p class="klein">Gebruik een bijnaam, niet je echte naam. Iedereen ziet hem op het scherm.</p>
+      <p class="melding" id="join-melding"></p>
+      <button class="groot" type="submit">Doe mee</button>
+    </form>
+  </section>
+
+  <section class="screen midden" id="wait" hidden>
+    <div class="groot-icoon" id="wait-icoon"></div>
+    <h1 id="wait-titel">Je zit erin!</h1>
+    <p id="wait-tekst">Kijk naar het grote scherm vooraan. Zodra het spel start, leg je hier je twee schepen.</p>
+    <p class="klein" id="wait-naam"></p>
+    <button class="link" type="button" id="andere-naam">Andere bijnaam of code</button>
+  </section>
+
+  <section class="screen" id="spel" hidden>
+    <span class="klok" id="klok"></span>
+    <h2 id="spel-titel"></h2>
+    <div class="zee" id="zee"></div>
+    <p class="hint">Kies hieronder een rij en een kolom.</p>
+    <div class="modus" id="schepen">
+      <button type="button" id="s-0">Schip van 3</button>
+      <button type="button" id="s-1">Schip van 2</button>
+    </div>
+    <div class="modus" id="richting">
+      <button type="button" id="d-h">Horizontaal →</button>
+      <button type="button" id="d-v">Verticaal ↓</button>
+    </div>
+    <div class="kiezer">
+      <div class="titel rij">Rij (eerste index)</div>
+      <div class="getallen rij" id="rijen"></div>
+    </div>
+    <div class="kiezer">
+      <div class="titel kol">Kolom (tweede index)</div>
+      <div class="getallen kol" id="kolommen"></div>
+    </div>
+    <div class="regelcode" id="regel"></div>
+    <p class="melding" id="melding"></p>
+    <button class="groot" type="button" id="klaar" disabled>Klaar</button>
+    <p class="uitleg" id="uitleg"></p>
+  </section>
+
+  <section class="screen midden" id="look" hidden>
+    <h1>Kijk naar het grote scherm vooraan</h1>
+    <p>Alle kanonnen vuren tegelijk...</p>
+    <div class="regelcode" id="look-regel"></div>
+  </section>
+
+  <section class="screen midden" id="result" hidden>
+    <div class="teken" id="r-icoon"></div>
+    <h1 id="r-titel"></h1>
+    <p id="r-tekst"></p>
+    <p id="r-score"></p>
+  </section>
+
+  <section class="screen" id="leaderboard" hidden>
+    <h1 id="lb-titel">Scorebord</h1>
+    <p id="lb-winnaars"></p>
+    <ol class="top" id="lb-lijst"></ol>
+    <p id="lb-jij"></p>
+  </section>
+
+  <section class="screen midden" id="status" hidden>
+    <div class="groot-icoon" id="s-icoon"></div>
+    <h1 id="s-titel">Verbinden...</h1>
+    <p id="s-uitleg"></p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var STORE = "zeeslag-speler";
+  var END_REASON = "De zeeslag is gesloten";
+  var SEA = 0, MISS = 1, HIT = 2;
+
+  var socket = null;
+  var retry = 0;
+  var stopped = false;
+  var timer = null;
+  var me = load();
+  // mode: "place" (schip leggen) of "shoot" (schieten)
+  var game = null;
+  var choice = { r: null, c: null, dir: "h" };
+  // Bij het leggen: de twee schepen, en welk je nu kiest. choice wijst dan naar fleet[active].
+  var fleet = [];
+  var active = 0;
+  var ready = false;
+  var lastShot = null;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function store() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(me));
+    } catch (e) {
+      // privévenster: dan maar zonder onthouden
+    }
+  }
+
+  function show(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].hidden = screens[i].id !== id;
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function status(icon, title, text) {
+    $("s-icoon").textContent = icon;
+    $("s-titel").textContent = title;
+    $("s-uitleg").textContent = text || "";
+    show("status");
+  }
+
+  function wait(icon, title, text) {
+    stopTimer();
+    $("wait-icoon").textContent = icon;
+    $("wait-titel").textContent = title;
+    $("wait-tekst").textContent = text;
+    show("wait");
+  }
+
+  function setScore(score) {
+    $("kop-score").textContent = typeof score === "number" ? score + " punten" : "";
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function send(message) {
+    if (socket && socket.readyState === 1) {
+      socket.send(JSON.stringify(message));
+    }
+  }
+
+  function connect() {
+    stopped = false;
+    status("", "Verbinden...", "");
+    try {
+      socket = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/zeeslag/" + encodeURIComponent(me.code) + "/ws?role=player");
+    } catch (e) {
+      status("", "Verbinden lukt niet", "Controleer je internet en probeer opnieuw.");
+      return;
+    }
+    socket.onopen = function () {
+      retry = 0;
+      socket.send(JSON.stringify({ type: "join", playerId: me.playerId || null, name: me.name || "" }));
+    };
+    socket.onmessage = function (event) {
+      var message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (e) {
+        return;
+      }
+      handle(message);
+    };
+    socket.onclose = function (event) {
+      stopTimer();
+      if (stopped) {
+        return;
+      }
+      if (event.reason === END_REASON) {
+        me = {};
+        try {
+          localStorage.removeItem(STORE);
+        } catch (e) {
+          // niets bewaard
+        }
+        status("", END_REASON, "Bedankt om mee te spelen!");
+        return;
+      }
+      retry = Math.min(retry + 1, 6);
+      status("", "Verbinding kwijt", "Opnieuw verbinden...");
+      setTimeout(connect, retry * 1000);
+    };
+  }
+
+  function handle(message) {
+    if (message.type === "welcome") {
+      me.playerId = message.playerId;
+      me.name = message.name;
+      store();
+      setScore(message.score);
+      $("wait-naam").textContent = "Je bijnaam: " + message.name;
+      wait("", "Je zit erin!", "Kijk naar het grote scherm vooraan. Zodra het spel start, leg je hier je twee schepen.");
+    } else if (message.type === "place") {
+      startPlace(message);
+    } else if (message.type === "plan") {
+      startShoot(message);
+    } else if (message.type === "look") {
+      stopTimer();
+      renderShotCode($("look-regel"), lastShot, true);
+      show("look");
+    } else if (message.type === "watch") {
+      wait("", "Even geduld", message.message);
+    } else if (message.type === "roundResult") {
+      showResult(message);
+    } else if (message.type === "leaderboard") {
+      showLeaderboard(message);
+    } else if (message.type === "idle") {
+      wait("", "Even pauze", "Kijk naar het grote scherm vooraan.");
+    } else if (message.type === "error") {
+      stopped = true;
+      if (socket) {
+        socket.close();
+      }
+      me.playerId = null;
+      store();
+      $("join-melding").textContent = message.message || "Er liep iets mis.";
+      show("join");
+    }
+  }
+
+  // ---------- Schip leggen of schieten: hetzelfde scherm ----------
+
+  function startClock(seconds) {
+    stopTimer();
+    var left = seconds;
+    $("klok").textContent = String(left);
+    timer = setInterval(function () {
+      left--;
+      $("klok").textContent = String(Math.max(0, left));
+      if (left <= 0) {
+        stopTimer();
+      }
+    }, 1000);
+  }
+
+  function startPlace(message) {
+    var lengths = message.lengths || [3, 2];
+    game = { mode: "place", rows: message.rows, cols: message.cols, lengths: lengths, length: lengths[0] };
+    var saved = (message.placement && message.placement.ships) || [];
+    fleet = lengths.map(function (len, i) {
+      var p = saved[i];
+      return p ? { r: p.r, c: p.c, dir: p.dir || "h" } : { r: null, c: null, dir: "h" };
+    });
+    ready = !!(message.placement && message.placement.ready);
+    selectShip(fleet[0].r !== null && fleet[0].c !== null && fleet[1].r === null ? 1 : 0);
+    $("spel-titel").textContent = "Leg je twee schepen";
+    $("schepen").hidden = false;
+    $("richting").hidden = false;
+    $("uitleg").textContent = "Niemand ziet waar je schepen liggen. Kies per schip de rij en de kolom van het eerste vakje (het linkse of het bovenste), en de richting. Je eigen schepen mogen geen vakje delen. Naast elkaar mag. Elk schip dat juist ligt, telt ook als je niet op Bevestig mijn schepen tikt. Een schip dat ontbreekt of fout ligt, krijgt een willekeurige plaats.";
+    makeNumbers($("rijen"), message.rows, "r");
+    makeNumbers($("kolommen"), message.cols, "c");
+    update(false);
+    show("spel");
+    startClock(message.remaining);
+  }
+
+  function startShoot(message) {
+    var sea = message.sea;
+    game = { mode: "shoot", rows: sea.rows, cols: sea.cols, sea: sea, me: message.me, round: message.round, maxRounds: message.maxRounds };
+    var saved = message.choice;
+    choice = saved ? { r: saved.r, c: saved.c, dir: "h" } : { r: null, c: null, dir: "h" };
+    ready = !!(saved && saved.ready);
+    var sunk = !!(message.me && message.me.sunk);
+    $("spel-titel").textContent = "Ronde " + message.round + " van " + message.maxRounds + (sunk ? ": je schepen zijn gezonken, vuur voor punten" : ": vuur een schot");
+    $("schepen").hidden = true;
+    $("richting").hidden = true;
+    var p = message.points;
+    $("uitleg").textContent =
+      "Raak: +" + p.hit + " (schieten er in dezelfde ronde meer op hetzelfde vakje: +" + p.hitShared + " elk). Zinkt een schip: +" + p.sink +
+      " voor iedereen die er die ronde op raak schoot, per schip. Nog minstens één schip dat drijft op het einde: één keer +" + p.survive + "." +
+      " Oranje bol: raak. Witte stip: water. Gearceerd: gezonken. Je laatst gekozen vakje telt, ook zonder te tikken." +
+      (sunk ? " Je kan niet meer winnen, maar je punten tellen nog voor de eindstand." : " Je eigen schepen die nog drijven zijn wit.");
+    makeNumbers($("rijen"), sea.rows, "r");
+    makeNumbers($("kolommen"), sea.cols, "c");
+    update(false);
+    show("spel");
+    startClock(message.remaining);
+  }
+
+  function selectShip(index) {
+    active = index;
+    choice = fleet[index];
+    game.length = game.lengths[index];
+  }
+
+  function shipDone(index) {
+    var ship = fleet[index];
+    return ship.r !== null && ship.c !== null && shipProblem(index) === "";
+  }
+
+  function makeNumbers(box, count, which) {
+    box.textContent = "";
+    box.style.gridTemplateColumns = "repeat(" + Math.min(count, 10) + ", 1fr)";
+    for (var i = 0; i < count; i++) {
+      (function (index) {
+        var button = el("button", "", String(index));
+        button.type = "button";
+        button.addEventListener("click", function () {
+          choice[which] = choice[which] === index ? null : index;
+          ready = false;
+          update(true);
+        });
+        box.appendChild(button);
+      })(i);
+    }
+  }
+
+  function shipCells(r, c, dir, len) {
+    var cells = [];
+    for (var i = 0; i < (len || game.length); i++) {
+      cells.push(dir === "h" ? [r, c + i] : [r + i, c]);
+    }
+    return cells;
+  }
+
+  // Ligt hier een van je eigen schepen? Dan { hit, sunk }, anders null.
+  function mineAt(r, c) {
+    if (!game.me) {
+      return null;
+    }
+    for (var b = 0; b < game.me.boats.length; b++) {
+      var boat = game.me.boats[b];
+      for (var i = 0; i < boat.cells.length; i++) {
+        if (boat.cells[i][0] === r && boat.cells[i][1] === c) {
+          return { hit: boat.hits[i], sunk: boat.sunk };
+        }
+      }
+    }
+    return null;
+  }
+
+  // Wat is er mis met de keuze? "" als alles in orde is.
+  function problem() {
+    if (choice.r === null || choice.c === null) {
+      return "";
+    }
+    if (game.mode === "place") {
+      return shipProblem(active);
+    }
+    if (mineAt(choice.r, choice.c)) {
+      return "Dat is je eigen schip!";
+    }
+    if (game.sea.shots[choice.r][choice.c] !== SEA) {
+      return "Op dat vakje is al geschoten. Kies een ander.";
+    }
+    return "";
+  }
+
+  // Wat is er mis met schip index? Buiten de zee, of over je andere schip.
+  function shipProblem(index) {
+    var ship = fleet[index];
+    var len = game.lengths[index];
+    if (ship.r === null || ship.c === null) {
+      return "";
+    }
+    if (ship.dir === "h" && ship.c + len - 1 >= game.cols) {
+      return "Je schip steekt buiten de zee: kolom " + (ship.c + len - 1) + " bestaat niet. De laatste kolom is " + (game.cols - 1) + ".";
+    }
+    if (ship.dir === "v" && ship.r + len - 1 >= game.rows) {
+      return "Je schip steekt buiten de zee: rij " + (ship.r + len - 1) + " bestaat niet. De laatste rij is " + (game.rows - 1) + ".";
+    }
+    // Overlap is de fout van het schip dat je nu legt, niet van het schip dat er al lag.
+    var other = fleet[1 - index];
+    if (index === active && other.r !== null && other.c !== null) {
+      var mine = {};
+      shipCells(other.r, other.c, other.dir, game.lengths[1 - index]).forEach(function (cell) {
+        mine[cell[0] + "," + cell[1]] = true;
+      });
+      var overlap = shipCells(ship.r, ship.c, ship.dir, len).some(function (cell) {
+        return mine[cell[0] + "," + cell[1]];
+      });
+      if (overlap) {
+        return "Je twee schepen liggen over elkaar. Kies een andere plaats.";
+      }
+    }
+    return "";
+  }
+
+  function complete() {
+    if (game.mode === "place") {
+      return shipDone(0) && shipDone(1);
+    }
+    return choice.r !== null && choice.c !== null && problem() === "";
+  }
+
+  function update(tell) {
+    var rows = $("rijen").children;
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].classList.toggle("aan", i === choice.r);
+    }
+    var cols = $("kolommen").children;
+    for (var j = 0; j < cols.length; j++) {
+      cols[j].classList.toggle("aan", j === choice.c);
+    }
+    if (game.mode === "place") {
+      for (var s = 0; s < 2; s++) {
+        $("s-" + s).classList.toggle("aan", s === active);
+        $("s-" + s).classList.toggle("klaar-schip", shipDone(s));
+      }
+    }
+    $("d-h").classList.toggle("aan", choice.dir === "h");
+    $("d-v").classList.toggle("aan", choice.dir === "v");
+    drawSea();
+    if (game.mode === "place") {
+      renderPlaceCode($("regel"));
+    } else {
+      renderShotCode($("regel"), choice);
+    }
+    $("melding").textContent = problem();
+    var klaar = $("klaar");
+    var next = game.mode === "place" && shipDone(active) && !shipDone(1 - active);
+    klaar.disabled = !complete() && !next;
+    klaar.classList.toggle("klaar", ready);
+    klaar.textContent = ready ? "Klaar! (tik om te wijzigen)" : next ? "Volgende schip" : game.mode === "place" ? "Bevestig mijn schepen" : "Vuur!";
+    if (game.mode === "shoot") {
+      lastShot = complete() ? { r: choice.r, c: choice.c } : null;
+    }
+    if (tell) {
+      if (game.mode === "place") {
+        send({
+          type: "placeShip",
+          ships: fleet.map(function (ship, index) {
+            return ship.r !== null && ship.c !== null && shipProblem(index) === "" ? { r: ship.r, c: ship.c, dir: ship.dir } : null;
+          }),
+          ready: ready && complete(),
+        });
+      } else {
+        send({ type: "shoot", r: complete() ? choice.r : null, c: complete() ? choice.c : null, ready: ready && complete() });
+      }
+    }
+  }
+
+  function drawSea() {
+    var box = $("zee");
+    box.textContent = "";
+    box.style.gridTemplateColumns = "repeat(" + (game.cols + 1) + ", 1fr)";
+    box.appendChild(el("div", "kop", ""));
+    for (var c = 0; c < game.cols; c++) {
+      box.appendChild(el("div", "kop kol", String(c)));
+    }
+    var preview = {};
+    if (game.mode === "place") {
+      // Het actieve schip als laatste tekenen, zodat het bovenop ligt.
+      [1 - active, active].forEach(function (index) {
+        var ship = fleet[index];
+        if (ship.r === null || ship.c === null) {
+          return;
+        }
+        var wrong = shipProblem(index) !== "";
+        shipCells(ship.r, ship.c, ship.dir, game.lengths[index]).forEach(function (cell) {
+          var key = cell[0] + "," + cell[1];
+          preview[key] = (wrong ? "eigen fout" : "eigen") + (index === active ? "" : " ander");
+        });
+      });
+    }
+    var wrecks = {};
+    if (game.mode === "shoot") {
+      game.sea.ships.forEach(function (ship) {
+        ship.cells.forEach(function (cell) {
+          wrecks[cell[0] + "," + cell[1]] = true;
+        });
+      });
+    }
+    for (var r = 0; r < game.rows; r++) {
+      box.appendChild(el("div", "kop rij", String(r)));
+      for (var k = 0; k < game.cols; k++) {
+        var node;
+        if (game.mode === "place") {
+          node = el("div", "water", "");
+          if (preview[r + "," + k]) {
+            node.className = preview[r + "," + k];
+          }
+        } else {
+          var mine = mineAt(r, k);
+          var shot = game.sea.shots[r][k];
+          if (mine && !mine.sunk) {
+            node = el("div", mine.hit ? "eigen geraakt" : "eigen", "");
+          } else if (wrecks[r + "," + k]) {
+            node = el("div", "wrak", "");
+          } else if (shot === HIT) {
+            node = el("div", "raak", "");
+          } else if (shot === MISS) {
+            node = el("div", "mis", "");
+          } else {
+            node = el("div", "water", "");
+          }
+          if (choice.r === r && choice.c === k) {
+            node.classList.add("gekozen");
+          }
+        }
+        if ((choice.r === r && choice.c === null) || (choice.c === k && choice.r === null)) {
+          node.classList.add("lijn");
+        }
+        box.appendChild(node);
+      }
+    }
+  }
+
+  function codeParts(box, parts) {
+    box.textContent = "";
+    parts.forEach(function (part) {
+      box.appendChild(part[0] ? el(part[0], "", part[1]) : document.createTextNode(part[1]));
+    });
+  }
+
+  // Het schip leggen als C#: een for-loop die 3 vakjes op 1 zet.
+  function renderPlaceCode(box) {
+    if (choice.r === null || choice.c === null) {
+      codeParts(box, [["em", "// kies een rij, een kolom en een richting"]]);
+      return;
+    }
+    var rowPart = choice.dir === "v" ? [["i", String(choice.r)], ["", " + "], ["b", "i"]] : [["i", String(choice.r)]];
+    var colPart = choice.dir === "h" ? [["i", String(choice.c)], ["", " + "], ["b", "i"]] : [["i", String(choice.c)]];
+    codeParts(box, [
+      ["u", "for"], ["", " ("], ["u", "int"], ["", " "], ["b", "i"], ["", " = "], ["i", "0"], ["", "; "], ["b", "i"], ["", " < "], ["i", String(game.length)], ["", "; "], ["b", "i"], ["", "++)\n    "],
+      ["b", "zee"], ["", "["]
+    ].concat(rowPart, [["", ", "]], colPart, [["", "] = "], ["i", "1"], ["", ";"]]));
+  }
+
+  function renderShotCode(box, which, fired) {
+    if (!which || which.r === null || which.c === null) {
+      codeParts(box, [["em", fired ? "// je vuurde niet deze ronde" : "// kies een rij en een kolom"]]);
+      return;
+    }
+    codeParts(box, [
+      ["u", "bool"], ["", " "], ["b", "raak"], ["", " = "], ["b", "zee"], ["", "["], ["i", String(which.r)], ["", ", "], ["i", String(which.c)], ["", "] == "], ["i", "1"], ["", ";"]
+    ]);
+  }
+
+  $("d-h").addEventListener("click", function () {
+    choice.dir = "h";
+    ready = false;
+    update(true);
+  });
+
+  $("d-v").addEventListener("click", function () {
+    choice.dir = "v";
+    ready = false;
+    update(true);
+  });
+
+  $("s-0").addEventListener("click", function () {
+    selectShip(0);
+    update(false);
+  });
+
+  $("s-1").addEventListener("click", function () {
+    selectShip(1);
+    update(false);
+  });
+
+  $("klaar").addEventListener("click", function () {
+    if (game.mode === "place" && shipDone(active) && !shipDone(1 - active)) {
+      selectShip(1 - active);
+      update(false);
+      return;
+    }
+    if (!complete()) {
+      return;
+    }
+    ready = !ready;
+    update(true);
+  });
+
+  // ---------- Na de ronde ----------
+
+  function showResult(message) {
+    stopTimer();
+    setScore(message.score);
+    var result = message.result;
+    var where = result && result.r !== null ? "zee[" + result.r + ", " + result.c + "]" : "";
+    var icon = "niets", title = "", lines = [];
+    if (result && result.outcome === "hit") {
+      icon = "raak"; lines.push("Raak op " + where + "!");
+    } else if (result && result.outcome === "hitShared") {
+      icon = "raak"; lines.push("Raak op " + where + ", maar je deelt de treffer met anderen.");
+    } else if (result && result.outcome === "miss") {
+      icon = "mis"; lines.push("Plons! " + where + " was water.");
+    } else if (result) {
+      icon = "niets"; lines.push("Je vuurde niet deze ronde.");
+    }
+    if (message.sank && message.sank.length) {
+      icon = "zinken";
+      message.sank.forEach(function (victim) {
+        lines.push("Je liet het schip van " + victim.len + " vakjes van " + victim.name + " zinken!");
+      });
+    }
+    var by = message.sunkBy.length ? ", door " + message.sunkBy.join(", ") : "";
+    if (message.sunkNow && message.won) {
+      icon = "wrak";
+      lines.push((message.lostNow.length > 1 ? "Je twee schepen zijn gezonken" : "Je laatste schip is gezonken") + by + ".");
+    } else if (message.sunkNow) {
+      icon = "wrak";
+      lines.push((message.lostNow.length > 1 ? "Je twee schepen zijn gezonken" : "Je laatste schip is gezonken") + by + ". Winnen kan niet meer, maar je blijft schieten voor punten.");
+    } else if (message.lostNow && message.lostNow.length) {
+      icon = "wrak";
+      lines.push("Je schip van " + message.lostNow[0] + " vakjes is gezonken" + by + ". Je andere schip drijft nog.");
+    } else if (message.me && !message.sunk) {
+      var hits = 0;
+      var floating = 0;
+      message.me.boats.forEach(function (boat) {
+        if (!boat.sunk) {
+          floating++;
+          hits += boat.hits.filter(Boolean).length;
+        }
+      });
+      if (hits > 0) {
+        lines.push(floating > 1 ? "Je schepen zijn tot nu toe " + hits + " keer geraakt, maar drijven nog." : "Je schip is tot nu toe " + hits + " keer geraakt, maar drijft nog.");
+      }
+    }
+    if (message.won) {
+      icon = "win";
+      lines.push(message.sunk ? "Jullie laatste schepen zonken tegelijk: jullie winnen samen!" : "Je hebt nog een schip dat drijft op het einde: gewonnen!");
+    }
+    var points = result ? result.points : 0;
+    title = points > 0 ? "+" + points + " punten" : "0 punten";
+    $("r-icoon").className = "teken " + icon;
+    void $("r-icoon").offsetWidth;
+    $("r-titel").textContent = title;
+    $("r-tekst").textContent = lines.join(" ");
+    $("r-score").textContent = "Je hebt " + message.score + " punten. Plaats " + message.rank + " van " + message.total + "." +
+      (message.finished ? " Het spel is voorbij!" : "");
+    show("result");
+  }
+
+  function showLeaderboard(board) {
+    stopTimer();
+    setScore(board.score);
+    $("lb-titel").textContent = board.finished ? "Eindstand" : "Scorebord";
+    $("lb-winnaars").textContent = board.finished && board.winners.length ? "Winnaar" + (board.winners.length === 1 ? ": " : "s: ") + board.winners.join(", ") : "";
+    var list = $("lb-lijst");
+    list.textContent = "";
+    board.top.forEach(function (entry, index) {
+      var item = el("li");
+      var who = el("span");
+      who.appendChild(el("span", "nr", String(index + 1)));
+      who.appendChild(document.createTextNode(entry.name));
+      if (entry.afloat) {
+        who.appendChild(el("span", "tag drijft", entry.ships === 1 ? "nog 1 schip" : "nog " + entry.ships + " schepen"));
+      } else if (entry.sunk) {
+        who.appendChild(el("span", "tag weg", "alles gezonken"));
+      }
+      item.appendChild(who);
+      item.appendChild(el("span", "", String(entry.score)));
+      list.appendChild(item);
+    });
+    $("lb-jij").textContent = "Jij: plaats " + board.rank + " van " + board.total + ", " + board.score + " punten.";
+    show("leaderboard");
+  }
+
+  // ---------- Meedoen ----------
+
+  function startJoin(code, name) {
+    var message = $("join-melding");
+    message.textContent = "";
+    fetch("/api/zeeslag/" + encodeURIComponent(code))
+      .then(function (response) {
+        if (!response.ok) {
+          message.textContent = "Die code bestaat niet (meer). Kijk nog eens naar het scherm.";
+          return;
+        }
+        if (me.code !== code) {
+          me.playerId = null;
+        }
+        me.code = code;
+        me.name = name;
+        store();
+        history.replaceState(null, "", "/zeeslag?c=" + code);
+        connect();
+      })
+      .catch(function () {
+        message.textContent = "Geen verbinding. Controleer je internet.";
+      });
+  }
+
+  $("join-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var code = $("code").value.trim().toUpperCase();
+    var name = $("name").value.trim();
+    if (!/^[A-Z0-9]{5}$/.test(code)) {
+      $("join-melding").textContent = "De code heeft 5 tekens.";
+      return;
+    }
+    if (!name) {
+      $("join-melding").textContent = "Kies een bijnaam.";
+      return;
+    }
+    startJoin(code, name);
+  });
+
+  $("andere-naam").addEventListener("click", function () {
+    stopped = true;
+    if (socket) {
+      socket.close();
+    }
+    me = {};
+    store();
+    $("code").value = new URLSearchParams(location.search).get("c") || "";
+    $("name").value = "";
+    show("join");
+  });
+
+  var urlCode = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
+  $("code").value = urlCode;
+  $("name").value = me.name || "";
+  if (urlCode && me.code === urlCode && me.playerId) {
+    connect();
+  } else {
+    show("join");
+    if (urlCode) {
+      $("name").focus();
+    }
+  }
+})();
+</script>
+</body>
+</html>
