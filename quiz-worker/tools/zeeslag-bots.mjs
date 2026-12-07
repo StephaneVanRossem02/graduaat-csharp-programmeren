@@ -22,7 +22,7 @@ function bot(name) {
   ws.onmessage = (event) => {
     const m = JSON.parse(event.data);
     if (m.type === "roundResult") {
-      console.log(name, "ronde", m.round, m.result ? m.result.outcome : "-", "score", m.score, m.won ? "WINT" : "");
+      console.log(name, "ronde", m.round, m.result ? m.result.shots.map((x) => x.outcome).join("+") || "-" : "-", "score", m.score, m.won ? "WINT" : "");
     }
     if (m.type === "place") {
       // Willekeurige vloot zonder overlap tussen de eigen schepen.
@@ -47,9 +47,14 @@ function bot(name) {
           free.push([r, c]);
         }
       }));
-      if (free.length) {
-        const [r, c] = pick(free);
-        setTimeout(() => ws.send(JSON.stringify({ type: "shoot", r, c, ready: true })), 300);
+      // Zoveel schoten als de ronde toelaat, op verschillende vakjes.
+      const shots = [];
+      for (let k = 0; k < (m.shotsPerRound || 1) && free.length; k++) {
+        const [r, c] = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+        shots.push({ r, c });
+      }
+      if (shots.length) {
+        setTimeout(() => ws.send(JSON.stringify({ type: "shoot", shots, ready: true })), 300);
       }
     }
   };
