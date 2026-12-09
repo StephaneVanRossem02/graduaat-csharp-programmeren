@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="nl"><head>
+<script src="../../_libs/clipboard/clipboard.min.js"></script>
+<script src="../../_libs/quarto-html/tabby.min.js"></script>
+<script src="../../_libs/quarto-html/popper.min.js"></script>
+<script src="../../_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <meta name="author" content="Semester 1 · Basis Programmeren">
+  <title>H7: Methoden</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../_libs/revealjs/dist/theme/quarto-75ec1431596d36989f3d4c53c7bbab05.css">
+  <link href="../../_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<style>html.print-pdf .reveal .slide-number, html.print-pdf .reveal .slide-number-pdf, html.print-pdf .reveal .code-copy-button { display: none !important; }</style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)" class="quarto-title-block center">
+  <h1 class="title">H7: Methoden</h1>
+  <p class="subtitle">Labo 1 · week 10 · methoden en parameters</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Semester 1 · Basis Programmeren
+</div>
+</div>
+</div>
+
+</section>
+<section id="vandaag" class="slide level2">
+<h2>Vandaag</h2>
+<ol type="1">
+<li class="fragment"><strong>Opwarmen</strong>: <code>foreach</code>, en een methode die je al kent</li>
+<li class="fragment"><strong>Je schrijft al methodes</strong>: sinds week 1, zonder het te weten</li>
+<li class="fragment"><strong>Een methode van dichtbij</strong>: elk woord van de kop</li>
+<li class="fragment"><strong>Wat gebeurt er bij een oproep?</strong> Springen en terugkomen</li>
+<li class="fragment"><strong>Parameters</strong>: een methode informatie meegeven</li>
+<li class="fragment"><strong>Een kopie, geen origineel</strong></li>
+<li class="fragment"><strong>Samen een methode schrijven</strong> en een <strong>live quiz</strong> 🎮</li>
+<li class="fragment">De <strong>Robot-arena</strong> 🤖, en dan <strong>aan de slag</strong>: VoidOperations</li>
+</ol>
+<div class="mop">
+<p>Vandaag leren we methodes. Mijn methode om op tijd te komen werkt nog niet, maar dat is voor een ander hoofdstuk.</p>
+</div>
+</section>
+<section>
+<section id="opwarmen" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Opwarmen</h1>
+
+</section>
+<section id="wat-weet-je-nog-opwarmen" class="slide level2">
+<h2>Wat weet je nog? ✍️ <span class="werkvorm" data-steps="✍️ alleen:60" data-end="🗣️ overlopen">✍️ opwarmen</span></h2>
+<p>Schrijf je antwoorden eerst <strong>zelf</strong> op. Daarna overlopen we ze samen. <code>names</code> is een <code>List&lt;string&gt;</code>.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 56%">
+<col style="width: 43%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vraag</th>
+<th>Antwoord</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>De kop van een <code>foreach</code> over <code>names</code>?</td>
+<td><span class="fragment"><code>foreach (string name in names)</code></span></td>
+</tr>
+<tr class="even">
+<td>Mag je daarin <code>names.Add("Jan");</code> doen?</td>
+<td><span class="fragment">nee: de lijst verandert, dat crasht</span></td>
+</tr>
+<tr class="odd">
+<td>Hoe start je ShoppingList vanuit je <code>SubMenu</code>?</td>
+<td><span class="fragment"><code>ShoppingList();</code></span></td>
+</tr>
+</tbody>
+</table>
+<div class="mop fragment">
+<p>Drie vragen, en bij de laatste heb je al een methode opgeroepen. Zonder dat het pijn deed.</p>
+</div>
+</section></section>
+<section>
+<section id="je-schrijft-al-methodes" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Je schrijft al methodes</h1>
+
+</section>
+<section id="je-kent-dit-al" class="slide level2">
+<h2>Je kent dit al</h2>
+<div class="code-klein">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb1-1"><a href="" aria-label="1"></a><span class="kw">internal</span> <span class="kw">class</span> Arrays</span>
+<span id="cb1-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb1-3"><a href="" aria-label="3"></a>    <span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">SubMenu</span><span class="op">()</span></span>
+<span id="cb1-4"><a href="" aria-label="4"></a>    <span class="op">{</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a>        Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Welke oefening kies je?"</span><span class="op">);</span></span>
+<span id="cb1-6"><a href="" aria-label="6"></a>        <span class="co">// ...</span></span>
+<span id="cb1-7"><a href="" aria-label="7"></a>        <span class="fu">ShoppingList</span><span class="op">();</span></span>
+<span id="cb1-8"><a href="" aria-label="8"></a>    <span class="op">}</span></span>
+<span id="cb1-9"><a href="" aria-label="9"></a></span>
+<span id="cb1-10"><a href="" aria-label="10"></a>    <span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShoppingList</span><span class="op">()</span></span>
+<span id="cb1-11"><a href="" aria-label="11"></a>    <span class="op">{</span></span>
+<span id="cb1-12"><a href="" aria-label="12"></a>        <span class="co">// je code van vorige week</span></span>
+<span id="cb1-13"><a href="" aria-label="13"></a>    <span class="op">}</span></span>
+<span id="cb1-14"><a href="" aria-label="14"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<p>Elke oefening die je schreef, is een <strong>methode</strong>. Je menu <strong>roept</strong> ze <strong>op</strong>. Vandaag: wat betekent elk woord, en hoe geef je een methode informatie mee?</p>
+<div class="mop">
+<p>Je doet al weken aan methodes. Net zoals je al jaren proza spreekt, maar niemand je dat ooit vertelde.</p>
+</div>
+</div>
+</section>
+<section id="methodes-die-je-al-gebruikt" class="slide level2">
+<h2>Methodes die je al gebruikt 🤔</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Oproep</th>
+<th>Geef je iets mee?</th>
+<th>Krijg je iets terug?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Console.WriteLine("Hallo");</code></td>
+<td><span class="fragment">ja: <code>"Hallo"</code></span></td>
+<td><span class="fragment">nee, het toont alleen</span></td>
+</tr>
+<tr class="even">
+<td><code>Console.ReadLine()</code></td>
+<td><span class="fragment">nee: lege haakjes</span></td>
+<td><span class="fragment">ja: de tekst</span></td>
+</tr>
+<tr class="odd">
+<td><code>items.Add("kaas");</code></td>
+<td><span class="fragment">ja: <code>"kaas"</code></span></td>
+<td><span class="fragment">nee, het voegt alleen toe</span></td>
+</tr>
+<tr class="even">
+<td><code>generator.Next(1, 11)</code></td>
+<td><span class="fragment">ja: <code>1</code> en <code>11</code></span></td>
+<td><span class="fragment">ja: een getal</span></td>
+</tr>
+</tbody>
+</table>
+<div class="mop fragment">
+<p><code>Console.ReadLine()</code>: de enige methode die luistert zonder dat je iets moet zeggen. Een goede vriend dus.</p>
+</div>
+</section></section>
+<section>
+<section id="waarom-methodes" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Waarom methodes?</h1>
+
+</section>
+<section id="drie-keer-hetzelfde" class="slide level2">
+<h2>Drie keer hetzelfde</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb2-1"><a href="" aria-label="1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span>
+<span id="cb2-2"><a href="" aria-label="2"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Bestelling 1"</span><span class="op">);</span></span>
+<span id="cb2-3"><a href="" aria-label="3"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span>
+<span id="cb2-4"><a href="" aria-label="4"></a><span class="co">// ...</span></span>
+<span id="cb2-5"><a href="" aria-label="5"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span>
+<span id="cb2-6"><a href="" aria-label="6"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Bestelling 2"</span><span class="op">);</span></span>
+<span id="cb2-7"><a href="" aria-label="7"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment">De klant wil liever <code>----------</code> in plaats van <code>==========</code>.</li>
+<li class="fragment">Hoeveel regels moet je aanpassen? Vier. Vergeet je er één, dan heb je een bug.</li>
+<li class="fragment">En bij tien bestellingen? Twintig regels.</li>
+</ul>
+<div class="mop">
+<p>Copy-paste is als een mop doorvertellen: na de derde keer klopt er niets meer van.</p>
+</div>
+</div>
+</section>
+<section id="waarom-methodes-1" class="slide level2">
+<h2>Waarom methodes?</h2>
+<ul>
+<li class="fragment"><strong>Eén keer schrijven, vaak gebruiken.</strong> De code staat op één plaats.</li>
+<li class="fragment"><strong>Eén plaats aanpassen.</strong> Andere streep? Eén regel veranderen.</li>
+<li class="fragment"><strong>Leesbaar.</strong> <code>ShowLine();</code> zegt wat er gebeurt, zonder dat je de code moet lezen.</li>
+<li class="fragment"><strong>Klein beginnen.</strong> Een groot programma wordt een reeks kleine stukjes, die je elk apart test.</li>
+</ul>
+<div class="mop">
+<p>Een methode is als een recept van je bomma: één keer opgeschreven, en de hele familie maakt ermee pannenkoeken.</p>
+</div>
+</section>
+<section id="een-recept-is-nog-geen-taart" class="slide level2">
+<h2>Een recept is nog geen taart</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 32%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>In de keuken</th>
+<th>In C#</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>definitie</strong></td>
+<td>het recept</td>
+<td>de kop met de body: <code>{ ... }</code></td>
+</tr>
+<tr class="even">
+<td><strong>oproep</strong></td>
+<td>de taart bakken</td>
+<td><code>ShowLine();</code></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<ul>
+<li class="fragment">Een <strong>definitie</strong> zegt <strong>hoe</strong> iets moet. Ze doet zelf niets.</li>
+<li class="fragment">Pas bij een <strong>oproep</strong> (in het Engels: <em>call</em>) wordt de code uitgevoerd.</li>
+<li class="fragment">Eén definitie, zoveel oproepen als je wil.</li>
+</ul>
+<div class="mop">
+<p>Een receptenboek in de kast heeft nog nooit iemand verzadigd. Geloof me, ik heb het geprobeerd.</p>
+</div>
+</div>
+</section>
+<section id="wat-is-de-output" class="slide level2">
+<h2>Wat is de output? 🤔</h2>
+<div class="code-klein">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb3-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowGreen</span><span class="op">()</span></span>
+<span id="cb3-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb3-3"><a href="" aria-label="3"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Groen"</span><span class="op">);</span></span>
+<span id="cb3-4"><a href="" aria-label="4"></a><span class="op">}</span></span>
+<span id="cb3-5"><a href="" aria-label="5"></a></span>
+<span id="cb3-6"><a href="" aria-label="6"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowBlue</span><span class="op">()</span></span>
+<span id="cb3-7"><a href="" aria-label="7"></a><span class="op">{</span></span>
+<span id="cb3-8"><a href="" aria-label="8"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Blauw"</span><span class="op">);</span></span>
+<span id="cb3-9"><a href="" aria-label="9"></a><span class="op">}</span></span>
+<span id="cb3-10"><a href="" aria-label="10"></a></span>
+<span id="cb3-11"><a href="" aria-label="11"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">Main</span><span class="op">()</span></span>
+<span id="cb3-12"><a href="" aria-label="12"></a><span class="op">{</span></span>
+<span id="cb3-13"><a href="" aria-label="13"></a>    <span class="fu">ShowGreen</span><span class="op">();</span></span>
+<span id="cb3-14"><a href="" aria-label="14"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<pre class="output"><code>Groen</code></pre>
+</div>
+<div class="fragment">
+<p><code>ShowBlue</code> is wel <strong>gedefinieerd</strong>, maar nooit <strong>opgeroepen</strong>. Dus nooit uitgevoerd.</p>
+</div>
+<div class="mop fragment">
+<p><code>ShowBlue</code> zit de hele les klaar, en niemand vraagt iets. Zoals de student op de achterste rij.</p>
+</div>
+</section></section>
+<section>
+<section id="een-methode-van-dichtbij" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Een methode van dichtbij</h1>
+
+</section>
+<section id="de-kop-woord-per-woord" class="slide level2">
+<h2>De kop, woord per woord</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb5-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowLine</span><span class="op">()</span></span>
+<span id="cb5-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb5-3"><a href="" aria-label="3"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="" aria-label="4"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 74%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stuk</th>
+<th>Wat betekent het?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>public</code></td>
+<td><span class="fragment">iedereen mag ze gebruiken (meer daarover in OOP)</span></td>
+</tr>
+<tr class="even">
+<td><code>static</code></td>
+<td><span class="fragment">zetten we er voorlopig altijd bij</span></td>
+</tr>
+<tr class="odd">
+<td><code>void</code></td>
+<td><span class="fragment">ze geeft <strong>niets terug</strong>: ze doet iets, en dat is het</span></td>
+</tr>
+<tr class="even">
+<td><code>ShowLine</code></td>
+<td><span class="fragment">de <strong>naam</strong>, die kies je zelf</span></td>
+</tr>
+<tr class="odd">
+<td><code>()</code></td>
+<td><span class="fragment">wat ze <strong>nodig</strong> heeft: hier niets</span></td>
+</tr>
+<tr class="even">
+<td><code>{ ... }</code></td>
+<td><span class="fragment">de <strong>body</strong>: de code die uitgevoerd wordt</span></td>
+</tr>
+</tbody>
+</table>
+<div class="mop fragment">
+<p><code>void</code> betekent leeg. Zoals mijn koelkast op vrijdagavond.</p>
+</div>
+</section>
+<section id="een-goede-naam" class="slide level2">
+<h2>Een goede naam</h2>
+<ul>
+<li class="fragment"><strong>PascalCase</strong>: elk woord met een hoofdletter. <code>ShowLine</code>, niet <code>showLine</code>.</li>
+<li class="fragment">Een <strong>werkwoord</strong>: een methode <strong>doet</strong> iets. <code>ShowLine</code>, <code>CalculateArea</code>, <code>AskName</code>.</li>
+<li class="fragment">In het <strong>Engels</strong>, net als je variabelen.</li>
+<li class="fragment">❌ <code>Line</code>, <code>Method1</code>, <code>DoeIets</code>, <code>Test</code></li>
+</ul>
+<div class="mop">
+<p><code>Method1</code> als naam is zoals je hond “Hond” noemen. Technisch juist, maar niemand weet welke je bedoelt.</p>
+</div>
+</section>
+<section id="waar-zet-je-een-methode" class="slide level2">
+<h2>Waar zet je een methode?</h2>
+<div class="code-klein">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb6-1"><a href="" aria-label="1"></a><span class="kw">internal</span> <span class="kw">class</span> Methodes</span>
+<span id="cb6-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb6-3"><a href="" aria-label="3"></a>    <span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">SubMenu</span><span class="op">()</span></span>
+<span id="cb6-4"><a href="" aria-label="4"></a>    <span class="op">{</span></span>
+<span id="cb6-5"><a href="" aria-label="5"></a>        <span class="fu">ShowLine</span><span class="op">();</span></span>
+<span id="cb6-6"><a href="" aria-label="6"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="" aria-label="7"></a></span>
+<span id="cb6-8"><a href="" aria-label="8"></a>    <span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowLine</span><span class="op">()</span></span>
+<span id="cb6-9"><a href="" aria-label="9"></a>    <span class="op">{</span></span>
+<span id="cb6-10"><a href="" aria-label="10"></a>        Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span>
+<span id="cb6-11"><a href="" aria-label="11"></a>    <span class="op">}</span></span>
+<span id="cb6-12"><a href="" aria-label="12"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<p>In de <strong>klasse</strong>, <strong>naast</strong> de andere methodes. Nooit <strong>in</strong> een andere methode: dan krijg je fouten zoals CS0106.</p>
+<div class="mop">
+<p>Methodes zijn als buren: ze wonen naast elkaar in dezelfde straat, niet in elkaars living.</p>
+</div>
+</div>
+</section>
+<section id="een-methode-oproepen" class="slide level2">
+<h2>Een methode oproepen</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 55%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Waar sta je?</th>
+<th>Oproep</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>in dezelfde klasse</td>
+<td><span class="fragment"><code>ShowLine();</code></span></td>
+</tr>
+<tr class="even">
+<td>in een andere klasse, bv. <code>Program</code></td>
+<td><span class="fragment"><code>Methodes.ShowLine();</code></span></td>
+</tr>
+<tr class="odd">
+<td>ken je al: de klasse <code>Console</code></td>
+<td><span class="fragment"><code>Console.WriteLine();</code></span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>De <strong>haakjes</strong> moeten er altijd staan, ook als ze leeg zijn. En de <strong>puntkomma</strong>.</p>
+<div class="mop">
+<p><code>ShowLine</code> zonder haakjes is als iemand roepen zonder zijn naam te zeggen. Niemand komt.</p>
+</div>
+</div>
+</section></section>
+<section>
+<section id="wat-gebeurt-er-bij-een-oproep" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Wat gebeurt er bij een oproep?</h1>
+
+</section>
+<section id="springen-en-terugkomen" class="slide level2">
+<h2>Springen en terugkomen</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb7-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">Main</span><span class="op">()</span></span>
+<span id="cb7-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb7-3"><a href="" aria-label="3"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Start"</span><span class="op">);</span></span>
+<span id="cb7-4"><a href="" aria-label="4"></a>    <span class="fu">ShowLine</span><span class="op">();</span></span>
+<span id="cb7-5"><a href="" aria-label="5"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Einde"</span><span class="op">);</span></span>
+<span id="cb7-6"><a href="" aria-label="6"></a><span class="op">}</span></span>
+<span id="cb7-7"><a href="" aria-label="7"></a></span>
+<span id="cb7-8"><a href="" aria-label="8"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowLine</span><span class="op">()</span></span>
+<span id="cb7-9"><a href="" aria-label="9"></a><span class="op">{</span></span>
+<span id="cb7-10"><a href="" aria-label="10"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"====="</span><span class="op">);</span></span>
+<span id="cb7-11"><a href="" aria-label="11"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:45%;">
+<ol type="1">
+<li class="fragment"><code>Main</code> toont <code>Start</code></li>
+<li class="fragment"><code>ShowLine();</code> <strong>spring</strong> naar <code>ShowLine</code></li>
+<li class="fragment"><code>ShowLine</code> toont <code>=====</code></li>
+<li class="fragment">Einde van <code>ShowLine</code>: <strong>terug</strong> naar waar je was</li>
+<li class="fragment"><code>Main</code> toont <code>Einde</code></li>
+</ol>
+</div></div>
+<div class="mop">
+<p>Een methode oproepen is als even naar de frituur gaan: je gaat, je haalt je bestelling, en je komt terug naar de zetel.</p>
+</div>
+</section>
+<section id="hetzelfde-in-een-schema" class="slide level2">
+<h2>Hetzelfde, in een schema</h2>
+<div class="cell" data-fig-height="4.6" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="442" viewbox="0.00 0.00 589.00 351.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 347)">
+<g id="clust1" class="cluster">
+<title>cluster_main</title>
+<path fill="transparent" stroke="#9673a6" d="M20,-8C20,-8 216,-8 216,-8 222,-8 228,-14 228,-20 228,-20 228,-323 228,-323 228,-329 222,-335 216,-335 216,-335 20,-335 20,-335 14,-335 8,-329 8,-323 8,-323 8,-20 8,-20 8,-14 14,-8 20,-8"></path>
+<text text-anchor="start" x="92.94" y="-312.2" font-family="Segoe UI" font-weight="bold" font-size="22.00">Main</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_show</title>
+<path fill="transparent" stroke="#5a7ab0" d="M365,-112.4C365,-112.4 561,-112.4 561,-112.4 567,-112.4 573,-118.4 573,-124.4 573,-124.4 573,-207.2 573,-207.2 573,-213.2 567,-219.2 561,-219.2 561,-219.2 365,-219.2 365,-219.2 359,-219.2 353,-213.2 353,-207.2 353,-207.2 353,-124.4 353,-124.4 353,-118.4 359,-112.4 365,-112.4"></path>
+<text text-anchor="start" x="415.93" y="-196.4" font-family="Segoe UI" font-weight="bold" font-size="22.00">ShowLine</text>
+</g>
+<!-- start -->
+<g id="node1" class="node">
+<title>start</title>
+<path fill="#d5f5d5" stroke="#5a9a5a" stroke-width="1.4" d="M199.5,-284.8C199.5,-284.8 36.5,-284.8 36.5,-284.8 30.5,-284.8 24.5,-278.8 24.5,-272.8 24.5,-272.8 24.5,-256 24.5,-256 24.5,-250 30.5,-244 36.5,-244 36.5,-244 199.5,-244 199.5,-244 205.5,-244 211.5,-250 211.5,-256 211.5,-256 211.5,-272.8 211.5,-272.8 211.5,-278.8 205.5,-284.8 199.5,-284.8"></path>
+<text text-anchor="start" x="74.92" y="-257.8" font-family="Segoe UI" font-size="22.00">toon Start</text>
+</g>
+<!-- call -->
+<g id="node2" class="node">
+<title>call</title>
+<path fill="#fbd5d5" stroke="#b85450" stroke-width="1.4" d="M199.5,-169C199.5,-169 36.5,-169 36.5,-169 30.5,-169 24.5,-163 24.5,-157 24.5,-157 24.5,-140.2 24.5,-140.2 24.5,-134.2 30.5,-128.2 36.5,-128.2 36.5,-128.2 199.5,-128.2 199.5,-128.2 205.5,-128.2 211.5,-134.2 211.5,-140.2 211.5,-140.2 211.5,-157 211.5,-157 211.5,-163 205.5,-169 199.5,-169"></path>
+<text text-anchor="start" x="62.4" y="-142" font-family="Segoe UI" font-size="22.00">ShowLine();</text>
+</g>
+<!-- start&#45;&gt;call -->
+<g id="edge1" class="edge">
+<title>start-&gt;call</title>
+<path fill="none" stroke="#555555" stroke-width="1.6" d="M118,-244.1C118,-226.03 118,-198.81 118,-178.22"></path>
+<polygon fill="#555555" stroke="#555555" stroke-width="1.6" points="121.15,-178 118,-169 114.85,-178 121.15,-178"></polygon>
+</g>
+<!-- stop -->
+<g id="node3" class="node">
+<title>stop</title>
+<path fill="#d5f5d5" stroke="#5a9a5a" stroke-width="1.4" d="M199.5,-64.6C199.5,-64.6 36.5,-64.6 36.5,-64.6 30.5,-64.6 24.5,-58.6 24.5,-52.6 24.5,-52.6 24.5,-35.8 24.5,-35.8 24.5,-29.8 30.5,-23.8 36.5,-23.8 36.5,-23.8 199.5,-23.8 199.5,-23.8 205.5,-23.8 211.5,-29.8 211.5,-35.8 211.5,-35.8 211.5,-52.6 211.5,-52.6 211.5,-58.6 205.5,-64.6 199.5,-64.6"></path>
+<text text-anchor="start" x="70.04" y="-37.6" font-family="Segoe UI" font-size="22.00">toon Einde</text>
+</g>
+<!-- call&#45;&gt;stop -->
+<!-- line -->
+<g id="node4" class="node">
+<title>line</title>
+<path fill="#d5e5f9" stroke="#5a7ab0" stroke-width="1.4" d="M544.5,-169C544.5,-169 381.5,-169 381.5,-169 375.5,-169 369.5,-163 369.5,-157 369.5,-157 369.5,-140.2 369.5,-140.2 369.5,-134.2 375.5,-128.2 381.5,-128.2 381.5,-128.2 544.5,-128.2 544.5,-128.2 550.5,-128.2 556.5,-134.2 556.5,-140.2 556.5,-140.2 556.5,-157 556.5,-157 556.5,-163 550.5,-169 544.5,-169"></path>
+<text text-anchor="start" x="409.68" y="-142" font-family="Segoe UI" font-size="22.00">toon =====</text>
+</g>
+<!-- call&#45;&gt;line -->
+<g id="edge3" class="edge">
+<title>call-&gt;line</title>
+<path fill="none" stroke="#b85450" stroke-width="1.6" d="M211.82,-148.6C257.65,-148.6 312.91,-148.6 359.92,-148.6"></path>
+<polygon fill="#b85450" stroke="#b85450" stroke-width="1.6" points="360.2,-151.75 369.2,-148.6 360.2,-145.45 360.2,-151.75"></polygon>
+<text text-anchor="start" x="255.5" y="-157.6" font-family="Segoe UI" font-size="20.00" fill="#b85450">1. spring</text>
+</g>
+<!-- line&#45;&gt;stop -->
+<g id="edge4" class="edge">
+<title>line-&gt;stop</title>
+<path fill="none" stroke="#5a7ab0" stroke-width="1.6" d="M398.11,-128.34C339.41,-110.92 253.04,-85.28 191.75,-67.09"></path>
+<polygon fill="#5a7ab0" stroke="#5a7ab0" stroke-width="1.6" points="192.42,-64 182.89,-64.46 190.63,-70.04 192.42,-64"></polygon>
+<text text-anchor="start" x="311" y="-86.4" font-family="Segoe UI" font-size="20.00" fill="#5a7ab0">2. terug</text>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="mop">
+<p>Het schema heeft meer pijlen dan een wegwijzer in Antwerpen. En toch verlies je je hier minder snel.</p>
+</div>
+</section>
+<section id="welke-output-vingers-omhoog" class="slide level2">
+<h2>Welke output? ✋ <span class="werkvorm" data-steps="🧠 denk:30" data-end="✋ 3, 2, 1, nu!">✋ vingers omhoog</span></h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="code-klein">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb8-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowHello</span><span class="op">()</span></span>
+<span id="cb8-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb8-3"><a href="" aria-label="3"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Hallo"</span><span class="op">);</span></span>
+<span id="cb8-4"><a href="" aria-label="4"></a>    <span class="fu">ShowName</span><span class="op">();</span></span>
+<span id="cb8-5"><a href="" aria-label="5"></a><span class="op">}</span></span>
+<span id="cb8-6"><a href="" aria-label="6"></a></span>
+<span id="cb8-7"><a href="" aria-label="7"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowName</span><span class="op">()</span></span>
+<span id="cb8-8"><a href="" aria-label="8"></a><span class="op">{</span></span>
+<span id="cb8-9"><a href="" aria-label="9"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Jan"</span><span class="op">);</span></span>
+<span id="cb8-10"><a href="" aria-label="10"></a><span class="op">}</span></span>
+<span id="cb8-11"><a href="" aria-label="11"></a></span>
+<span id="cb8-12"><a href="" aria-label="12"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">Main</span><span class="op">()</span></span>
+<span id="cb8-13"><a href="" aria-label="13"></a><span class="op">{</span></span>
+<span id="cb8-14"><a href="" aria-label="14"></a>    <span class="fu">ShowName</span><span class="op">();</span></span>
+<span id="cb8-15"><a href="" aria-label="15"></a>    <span class="fu">ShowHello</span><span class="op">();</span></span>
+<span id="cb8-16"><a href="" aria-label="16"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="oordeel">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th>Output</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td><code>Hallo Jan</code></td>
+<td><span class="fragment">❌</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td><code>Jan Hallo</code></td>
+<td><span class="fragment">❌</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td><code>Jan Hallo Jan</code></td>
+<td><span class="fragment">✅</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td><code>Hallo Jan Jan</code></td>
+<td><span class="fragment">❌</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></div>
+<div class="mop fragment">
+<p><code>Jan</code> komt twee keer. Zoals die ene nonkel op elk familiefeest.</p>
+</div>
+</section>
+<section id="kijk-zelf-de-debugger" class="slide level2">
+<h2>Kijk zelf: de debugger</h2>
+<ul>
+<li class="fragment">Zet een <strong>breakpoint</strong> op de eerste regel van <code>Main</code> (klik in de grijze rand, of <strong>F9</strong>).</li>
+<li class="fragment"><strong>F10</strong> (<em>step over</em>): voer de oproep uit als één stap.</li>
+<li class="fragment"><strong>F11</strong> (<em>step into</em>): spring <strong>mee</strong> in de methode en kijk regel per regel.</li>
+<li class="fragment"><strong>Shift+F11</strong> (<em>step out</em>): maak de methode af en ga terug.</li>
+</ul>
+<div class="mop">
+<p>F11 is de knop voor nieuwsgierigen. Net als de buurvrouw achter het gordijn, maar dan nuttig.</p>
+</div>
+</section></section>
+<section>
+<section id="parameters" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Parameters</h1>
+
+</section>
+<section id="altijd-tien" class="slide level2">
+<h2>Altijd tien?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb9-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowLine</span><span class="op">()</span></span>
+<span id="cb9-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb9-3"><a href="" aria-label="3"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"=========="</span><span class="op">);</span></span>
+<span id="cb9-4"><a href="" aria-label="4"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment">Wat als je een streep van <strong>5</strong> wil? Of van <strong>20</strong>?</li>
+<li class="fragment"><code>ShowLine5()</code>, <code>ShowLine20()</code>, <code>ShowLine37()</code>, … Zo heb je weer copy-paste.</li>
+<li class="fragment">👉 Beter: één methode, en bij de oproep zeg je <strong>hoe lang</strong>.</li>
+</ul>
+<div class="mop">
+<p><code>ShowLine37()</code>: een methode voor één klant. Dat is geen programmeren meer, dat is maatwerk.</p>
+</div>
+</div>
+</section>
+<section id="een-recept-met-een-gat" class="slide level2">
+<h2>Een recept met een gat</h2>
+<ol type="1">
+<li class="fragment">leg taartdeeg in een bakvorm</li>
+<li class="fragment">doe er pudding op</li>
+<li class="fragment">snij <strong>het fruit</strong> in stukjes</li>
+<li class="fragment">beleg met het fruit en zet in de oven</li>
+</ol>
+<div class="fragment">
+<p>“Het fruit” is een <strong>gat</strong> in het recept. Pas als je bakt, kies je: een appel, een peer, een ananas.</p>
+<p>In C# heet dat gat een <strong>parameter</strong>. Wat je erin stopt, heet een <strong>argument</strong>.</p>
+<div class="mop">
+<p>Een ananastaart. Ik zeg niet dat het lekker is, ik zeg dat de methode het toelaat.</p>
+</div>
+</div>
+</section>
+<section id="een-parameter-toevoegen" class="slide level2">
+<h2>Een parameter toevoegen</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb10-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowLine</span><span class="op">(</span><span class="dt">int</span> length<span class="op">)</span></span>
+<span id="cb10-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb10-3"><a href="" aria-label="3"></a>    <span class="kw">for</span> <span class="op">(</span><span class="dt">int</span> index <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> index <span class="op">&lt;</span> length<span class="op">;</span> index<span class="op">++)</span></span>
+<span id="cb10-4"><a href="" aria-label="4"></a>    <span class="op">{</span></span>
+<span id="cb10-5"><a href="" aria-label="5"></a>        Console<span class="op">.</span><span class="fu">Write</span><span class="op">(</span><span class="st">"="</span><span class="op">);</span></span>
+<span id="cb10-6"><a href="" aria-label="6"></a>    <span class="op">}</span></span>
+<span id="cb10-7"><a href="" aria-label="7"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">();</span></span>
+<span id="cb10-8"><a href="" aria-label="8"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment">Tussen de haakjes: <code>int length</code>. Een <strong>type</strong> en een <strong>naam</strong>, zoals bij een variabele.</li>
+<li class="fragment">In de body gebruik je <code>length</code> als een gewone variabele.</li>
+<li class="fragment">Bij de oproep geef je een waarde mee: <code>ShowLine(5);</code> of <code>ShowLine(20);</code></li>
+</ul>
+<div class="mop">
+<p><code>int length</code>: de methode vraagt hoe lang. Een vraag die je kapper ook altijd stelt, en dan toch te kort knipt.</p>
+</div>
+</div>
+</section>
+<section id="wat-doet-showline" class="slide level2">
+<h2>Wat doet <code>ShowLine</code>? 🤔</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Oproep</th>
+<th><code>length</code> wordt</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ShowLine(5);</code></td>
+<td><span class="fragment"><code>5</code></span></td>
+<td><span class="fragment"><code>=====</code></span></td>
+</tr>
+<tr class="even">
+<td><code>ShowLine(2);</code></td>
+<td><span class="fragment"><code>2</code></span></td>
+<td><span class="fragment"><code>==</code></span></td>
+</tr>
+<tr class="odd">
+<td><code>ShowLine(0);</code></td>
+<td><span class="fragment"><code>0</code></span></td>
+<td><span class="fragment">een lege regel</span></td>
+</tr>
+</tbody>
+</table>
+<div class="mop fragment">
+<p><code>ShowLine(0)</code>: een streep van niets. Zoals de motivatie op maandagochtend om acht uur.</p>
+</div>
+</section>
+<section id="parameter-of-argument" class="slide level2">
+<h2>Parameter of argument?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 43%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Waar?</th>
+<th>Hoe ziet het eruit?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>parameter</strong></td>
+<td>in de <strong>definitie</strong>, de kop</td>
+<td><span class="fragment"><code>int length</code>: type en naam</span></td>
+</tr>
+<tr class="even">
+<td><strong>argument</strong></td>
+<td>in de <strong>oproep</strong></td>
+<td><span class="fragment"><code>5</code>: een waarde</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Ezelsbruggetje: de <strong>p</strong>arameter is de <strong>p</strong>laats, het <strong>a</strong>rgument is wat je <strong>a</strong>anlevert.</p>
+<div class="mop">
+<p>Het verschil tussen een parameter en een argument? Het ene staat in de definitie, het andere in de oproep. Het verschil tussen mij en een goede mop? Dat zoeken we nog.</p>
+</div>
+</div>
+</section>
+<section id="een-argument-kan-van-alles-zijn" class="slide level2">
+<h2>Een argument kan van alles zijn</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb11-1"><a href="" aria-label="1"></a><span class="fu">ShowLine</span><span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
+<span id="cb11-2"><a href="" aria-label="2"></a></span>
+<span id="cb11-3"><a href="" aria-label="3"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb11-4"><a href="" aria-label="4"></a><span class="fu">ShowLine</span><span class="op">(</span>count<span class="op">);</span></span>
+<span id="cb11-5"><a href="" aria-label="5"></a><span class="fu">ShowLine</span><span class="op">(</span>count <span class="op">*</span> <span class="dv">2</span><span class="op">);</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment">Een getal, een variabele of een berekening: als het maar een <code>int</code> is.</li>
+<li class="fragment">De variabele mag heten zoals ze wil: <code>count</code> hoeft geen <code>length</code> te heten.</li>
+<li class="fragment">De <strong>waarde</strong> wordt meegegeven, niet de naam.</li>
+</ul>
+<div class="mop">
+<p>De methode vraagt niet hoe je het getal noemt. Net als de bakker: of je nu “brood” of “boterham” zegt, je krijgt hetzelfde.</p>
+</div>
+</div>
+</section>
+<section id="meer-parameters" class="slide level2">
+<h2>Meer parameters</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb12-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowLine</span><span class="op">(</span><span class="dt">int</span> length<span class="op">,</span> <span class="dt">string</span> symbol<span class="op">)</span></span>
+<span id="cb12-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb12-3"><a href="" aria-label="3"></a>    <span class="kw">for</span> <span class="op">(</span><span class="dt">int</span> index <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> index <span class="op">&lt;</span> length<span class="op">;</span> index<span class="op">++)</span></span>
+<span id="cb12-4"><a href="" aria-label="4"></a>    <span class="op">{</span></span>
+<span id="cb12-5"><a href="" aria-label="5"></a>        Console<span class="op">.</span><span class="fu">Write</span><span class="op">(</span>symbol<span class="op">);</span></span>
+<span id="cb12-6"><a href="" aria-label="6"></a>    <span class="op">}</span></span>
+<span id="cb12-7"><a href="" aria-label="7"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">();</span></span>
+<span id="cb12-8"><a href="" aria-label="8"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment">Gescheiden door een <strong>komma</strong>, elk met een eigen <strong>type</strong>.</li>
+<li class="fragment"><code>ShowLine(5, "*");</code> geeft <code>*****</code>, <code>ShowLine(10, "-");</code> geeft <code>----------</code></li>
+<li class="fragment">De <strong>volgorde</strong> telt: eerst de lengte, dan het teken.</li>
+</ul>
+<div class="mop">
+<p>Eerst de lengte, dan het teken. Zoals eerst je jas aan, dan naar buiten. Andersom kan ook, maar dan word je nat.</p>
+</div>
+</div>
+</section>
+<section id="wat-loopt-er-mis" class="slide level2">
+<h2>Wat loopt er mis? 🤔</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Oproep</th>
+<th>Wat loopt er mis?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ShowLine;</code></td>
+<td><span class="fragment">CS0201: de haakjes ontbreken</span></td>
+</tr>
+<tr class="even">
+<td><code>ShowLine(5);</code></td>
+<td><span class="fragment">CS7036: het tweede argument ontbreekt</span></td>
+</tr>
+<tr class="odd">
+<td><code>ShowLine("*", 5);</code></td>
+<td><span class="fragment">CS1503: verkeerde volgorde, dus verkeerde types</span></td>
+</tr>
+<tr class="even">
+<td><code>ShowLine(5, "*", 3);</code></td>
+<td><span class="fragment">CS1501: een argument te veel</span></td>
+</tr>
+<tr class="odd">
+<td><code>showLine(5, "*");</code></td>
+<td><span class="fragment">CS0103: kleine <code>s</code>, die naam bestaat niet</span></td>
+</tr>
+</tbody>
+</table>
+<div class="mop fragment">
+<p>Vijf fouten, vijf foutcodes. Visual Studio is als je mama: het ziet alles, en het zegt het ook.</p>
+</div>
+</section>
+<section id="schrijf-de-kop-denk-duo-deel" class="slide level2">
+<h2>Schrijf de kop 🤔 <span class="werkvorm" data-steps="🧠 alleen:30|👥 met je buur:30" data-end="🗣️ klas">🧠👥 denk, duo, deel</span></h2>
+<p>Alleen de <strong>kop</strong>, nog geen body. Wat komt er na <code>public static</code>?</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 44%">
+<col style="width: 55%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Wat moet de methode doen?</th>
+<th>De kop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Hallo</code> en een naam tonen</td>
+<td><span class="fragment"><code>void Greet(string name)</code></span></td>
+</tr>
+<tr class="even">
+<td>de som van twee <code>int</code>s tonen</td>
+<td><span class="fragment"><code>void ShowSum(int first, int second)</code></span></td>
+</tr>
+<tr class="odd">
+<td>tonen of een getal even is</td>
+<td><span class="fragment"><code>void ShowIsEven(int number)</code></span></td>
+</tr>
+</tbody>
+</table>
+<div class="mop fragment">
+<p>Drie koppen en nog geen enkele body. Zoals een voetbalploeg met alleen maar trainers.</p>
+</div>
+</section></section>
+<section>
+<section id="een-kopie-geen-origineel" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Een kopie, geen origineel</h1>
+
+</section>
+<section id="wat-is-de-output-denk-duo-deel" class="slide level2">
+<h2>Wat is de output? 🤔 <span class="werkvorm" data-steps="🧠 alleen:30|👥 met je buur:30" data-end="🗣️ klas">🧠👥 denk, duo, deel</span></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb13-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">DecreaseNumber</span><span class="op">(</span><span class="dt">int</span> number<span class="op">)</span></span>
+<span id="cb13-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb13-3"><a href="" aria-label="3"></a>    number <span class="op">=</span> number <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-4"><a href="" aria-label="4"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"In de methode: {number}"</span><span class="op">);</span></span>
+<span id="cb13-5"><a href="" aria-label="5"></a><span class="op">}</span></span>
+<span id="cb13-6"><a href="" aria-label="6"></a></span>
+<span id="cb13-7"><a href="" aria-label="7"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">Main</span><span class="op">()</span></span>
+<span id="cb13-8"><a href="" aria-label="8"></a><span class="op">{</span></span>
+<span id="cb13-9"><a href="" aria-label="9"></a>    <span class="dt">int</span> myNumber <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb13-10"><a href="" aria-label="10"></a>    <span class="fu">DecreaseNumber</span><span class="op">(</span>myNumber<span class="op">);</span></span>
+<span id="cb13-11"><a href="" aria-label="11"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"In Main: {myNumber}"</span><span class="op">);</span></span>
+<span id="cb13-12"><a href="" aria-label="12"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<pre class="output"><code>In de methode: 3
+In Main: 4</code></pre>
+</div>
+<div class="mop fragment">
+<p><code>myNumber</code> blijft gewoon 4. Koppig als een ezel, en eerlijk gezegd ook als mijn schoonvader.</p>
+</div>
+</section>
+<section id="waarom-blijft-het-4" class="slide level2">
+<h2>Waarom blijft het 4?</h2>
+<ol type="1">
+<li class="fragment"><code>myNumber</code> krijgt de waarde <code>4</code>.</li>
+<li class="fragment">Bij de oproep wordt die 4 <strong>gekopieerd</strong> naar <code>number</code>.</li>
+<li class="fragment"><code>number</code> wordt <code>3</code>. Alleen de <strong>kopie</strong> verandert.</li>
+<li class="fragment">De methode is klaar: <code>number</code> verdwijnt.</li>
+<li class="fragment"><code>myNumber</code> is al die tijd <code>4</code> gebleven.</li>
+</ol>
+<div class="fragment">
+<p>Zoals een <strong>fotokopie</strong>: je mag erop kribbelen wat je wil, het origineel blijft proper.</p>
+<div class="mop">
+<p>Een fotokopie van je rapport aanpassen, en dan hopen dat het origineel mee verandert. Werkt niet. Ik heb het gecontroleerd.</p>
+</div>
+</div>
+</section>
+<section id="elke-methode-heeft-haar-eigen-variabelen" class="slide level2">
+<h2>Elke methode heeft haar eigen variabelen</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb15-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">Main</span><span class="op">()</span></span>
+<span id="cb15-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb15-3"><a href="" aria-label="3"></a>    <span class="dt">string</span> name <span class="op">=</span> <span class="st">"Jan"</span><span class="op">;</span></span>
+<span id="cb15-4"><a href="" aria-label="4"></a>    <span class="fu">Greet</span><span class="op">();</span></span>
+<span id="cb15-5"><a href="" aria-label="5"></a><span class="op">}</span></span>
+<span id="cb15-6"><a href="" aria-label="6"></a></span>
+<span id="cb15-7"><a href="" aria-label="7"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">Greet</span><span class="op">()</span></span>
+<span id="cb15-8"><a href="" aria-label="8"></a><span class="op">{</span></span>
+<span id="cb15-9"><a href="" aria-label="9"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"Hallo {name}"</span><span class="op">);</span>   <span class="co">// CS0103</span></span>
+<span id="cb15-10"><a href="" aria-label="10"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment"><code>name</code> bestaat alleen <strong>in</strong> <code>Main</code>. <code>Greet</code> kent ze niet: dat is <strong>scope</strong>.</li>
+<li class="fragment">Wil je dat <code>Greet</code> de naam kent? Geef ze mee: <code>Greet(string name)</code> en <code>Greet(name);</code></li>
+</ul>
+<div class="mop">
+<p>Wat in <code>Main</code> gebeurt, blijft in <code>Main</code>. Zoals Las Vegas, maar dan met accolades.</p>
+</div>
+</div>
+</section></section>
+<section>
+<section id="samen-een-methode-schrijven" class="title-slide slide level1 center" data-background-gradient="linear-gradient(135deg, #e05700 0%, #fd9702 100%)">
+<h1>Samen een methode schrijven</h1>
+
+</section>
+<section id="een-methode-in-vier-stappen" class="slide level2">
+<h2>Een methode in vier stappen</h2>
+<ol type="1">
+<li class="fragment"><strong>Wat moet ze doen?</strong> Kies een naam: een werkwoord. <code>ShowFahrenheit</code></li>
+<li class="fragment"><strong>Wat heeft ze nodig?</strong> Dat worden de parameters. Een temperatuur in °C: <code>double celsius</code></li>
+<li class="fragment"><strong>Schrijf de body.</strong> Gebruik de parameters als gewone variabelen.</li>
+<li class="fragment"><strong>Roep ze op en test.</strong> Met een paar waarden waarvan je de uitkomst kent.</li>
+</ol>
+<div class="mop">
+<p>Vier stappen. Minder dan een IKEA-kast, en je houdt geen schroeven over.</p>
+</div>
+</section>
+<section id="stap-1-tot-3-de-methode" class="slide level2">
+<h2>Stap 1 tot 3: de methode</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb16-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">ShowFahrenheit</span><span class="op">(</span><span class="dt">double</span> celsius<span class="op">)</span></span>
+<span id="cb16-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb16-3"><a href="" aria-label="3"></a>    <span class="dt">double</span> fahrenheit <span class="op">=</span> celsius <span class="op">*</span> <span class="fl">1.8</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
+<span id="cb16-4"><a href="" aria-label="4"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"{celsius} °C is {fahrenheit} °F"</span><span class="op">);</span></span>
+<span id="cb16-5"><a href="" aria-label="5"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment"><code>celsius</code> is de parameter: de waarde komt van de oproep.</li>
+<li class="fragment"><code>fahrenheit</code> is een <strong>gewone variabele</strong>, alleen binnen deze methode.</li>
+<li class="fragment">Ze <strong>toont</strong> het resultaat zelf, dus <code>void</code>.</li>
+</ul>
+<div class="mop">
+<p>In Fahrenheit is 21 graden ineens 70. Zo voelt een Belgische zomer toch iets warmer aan.</p>
+</div>
+</div>
+</section>
+<section id="stap-4-oproepen-en-testen" class="slide level2">
+<h2>Stap 4: oproepen en testen</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb17-1"><a href="" aria-label="1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="dt">void</span> <span class="fu">TemperatureOperations</span><span class="op">()</span></span>
+<span id="cb17-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb17-3"><a href="" aria-label="3"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"Geef een temperatuur in °C:"</span><span class="op">);</span></span>
+<span id="cb17-4"><a href="" aria-label="4"></a>    <span class="dt">double</span> celsius <span class="op">=</span> Convert<span class="op">.</span><span class="fu">ToDouble</span><span class="op">(</span>Console<span class="op">.</span><span class="fu">ReadLine</span><span class="op">());</span></span>
+<span id="cb17-5"><a href="" aria-label="5"></a>    <span class="fu">ShowFahrenheit</span><span class="op">(</span>celsius<span class="op">);</span></span>
+<span id="cb17-6"><a href="" aria-label="6"></a>    <span class="fu">ShowFahrenheit</span><span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
+<span id="cb17-7"><a href="" aria-label="7"></a><span class="op">}</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<pre class="output"><code>Geef een temperatuur in °C:
+21,5
+21,5 °C is 70,7 °F
+100 °C is 212 °F</code></pre>
+</div>
+<div class="fragment">
+<p>Alleen <strong>deze</strong> methode leest in. <code>ShowFahrenheit</code> rekent en toont. Zo vraagt VoidOperations het ook.</p>
+</div>
+<div class="mop fragment">
+<p>100 °C is 212 °F: het kookpunt van water. En van mijn humeur als de code niet compileert.</p>
+</div>
+</section>
+<section id="en-als-je-het-resultaat-wil-gebruiken" class="slide level2">
+<h2>En als je het resultaat wil gebruiken?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource csharp number-lines code-with-copy"><code class="sourceCode cs"><span id="cb19-1"><a href="" aria-label="1"></a><span class="dt">string</span> text <span class="op">=</span> <span class="fu">ShowLine</span><span class="op">(</span><span class="dv">5</span><span class="op">,</span> <span class="st">"*"</span><span class="op">);</span>   <span class="co">// CS0029</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<ul>
+<li class="fragment"><code>ShowLine</code> is <code>void</code>: ze <strong>toont</strong> iets, maar geeft <strong>niets terug</strong>.</li>
+<li class="fragment"><code>Console.ReadLine()</code> en <code>generator.Next(1, 11)</code> geven wel iets terug, dat steek je in een variabele.</li>
+<li class="fragment">Zelf zo’n methode schrijven? Dat is <strong><code>return</code></strong>, volgende les.</li>
+</ul>
+<div class="mop">
+<p>Een cliffhanger. Volgende les: <code>return</code>. Zoals de terugkeer van de Rode Duivels, maar met minder blessures.</p>
+</div>
+</div>
+</section>
+<section id="zoek-de-valse-zoek-de-valse" class="slide level2">
+<h2>Zoek de valse 🕵️ <span class="werkvorm" data-steps="👥 met je buur:60" data-end="🗣️ welke?">👥 zoek de valse</span></h2>
+<p>Twee uitspraken kloppen, één is <strong>vals</strong>. Welke, en waarom?</p>
+<div class="oordeel">
+<table class="caption-top">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 81%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th>Uitspraak</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">A</td>
+<td>Een methode doet niets zolang je ze niet oproept.</td>
+<td><span class="fragment">✅ juist</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">B</td>
+<td>Een methode kan de variabelen van <code>Main</code> gewoon gebruiken.</td>
+<td><span class="fragment">❌ vals</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">C</td>
+<td>De argumenten staan in dezelfde volgorde als de parameters.</td>
+<td><span class="fragment">✅ juist</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mop fragment">
+<p>Zoek de valse. Zoals bij een quiz op café: de valse is meestal die waar iedereen het zekerst van is.</p>
+</div>
+</section>
+<section id="samengevat" class="slide level2 smaller">
+<h2>Samengevat</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 65%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Wat</th>
+<th>Hoe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>definitie</td>
+<td><code>public static void ShowLine(int length) { ... }</code></td>
+</tr>
+<tr class="even">
+<td>oproep</td>
+<td><code>ShowLine(5);</code></td>
+</tr>
+<tr class="odd">
+<td><code>void</code></td>
+<td>de methode geeft niets terug</td>
+</tr>
+<tr class="even">
+<td>parameter</td>
+<td>in de kop: type en naam, <code>int length</code></td>
+</tr>
+<tr class="odd">
+<td>argument</td>
+<td>in de oproep: een waarde, <code>5</code> of <code>count</code></td>
+</tr>
+<tr class="even">
+<td>meerdere</td>
+<td><code>ShowLine(int length, string symbol)</code> en <code>ShowLine(5, "*");</code></td>
+</tr>
+<tr class="odd">
+<td>een kopie</td>
+<td>de methode verandert het origineel niet</td>
+</tr>
+<tr class="even">
+<td>scope</td>
+<td>een methode kent alleen haar eigen variabelen en parameters</td>
+</tr>
+</tbody>
+</table>
+<div class="mop">
+<p>Je kent nu methodes met parameters. Je hebt officieel meer parameters dan je gsm-abonnement.</p>
+</div>
+</section>
+<section id="aan-de-slag" class="slide level2">
+<h2>Aan de slag 💻</h2>
+<p>Maak een nieuwe klasse <code>Methodes</code> met een <code>SubMenu</code>, en zet ze in je hoofdmenu.</p>
+<div class="compact">
+<ol type="1">
+<li><strong>VoidOperations</strong>: zes kleine methodes die elk iets berekenen en <strong>tonen</strong>: straal, omtrek en oppervlakte van een cirkel, het grootste van twee getallen, even of oneven, de oneven getallen tot n</li>
+<li>Alleen <code>VoidOperations</code> leest in en roept de andere op. Alleen <code>VoidOperations</code> komt in je <code>SubMenu</code></li>
+</ol>
+</div>
+<div class="fragment">
+<p>👉 Klaar? Zet een oude oefening om naar een methode met een parameter, bv. de tafels van vermenigvuldiging uit H5: <code>ShowTable(int number)</code>.</p>
+<div class="mop">
+<p><code>VoidOperations</code>: zes methodes en geen enkele die iets teruggeeft. Precies zoals mijn kotgenoot vroeger met de vaat.</p>
+</div>
+
+</div>
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="../../_shared/logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p>Programmeren &amp; OOP · H7 Methoden · labo 1</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script>
+    /*
+      Werkvormen: een badge rechts in de slidetitel, met een aftelklok.
+      In de .qmd:
+        ## Titel [🧠👥 denk, duo, deel]{.werkvorm data-steps="🧠 alleen:30|👥 met je buur:30" data-end="🗣️ klas"}
+      Klik op de badge of druk op T: de klok start. Nog eens: terug naar de badge.
+    */
+    (function () {
+      function fmt(seconds) {
+        return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+      }
+
+      function reset(badge) {
+        clearInterval(badge._timer);
+        badge._timer = null;
+        badge.classList.remove("loopt", "klaar");
+        badge.textContent = badge.dataset.label;
+      }
+
+      function toggle(badge) {
+        if (badge._timer || badge.classList.contains("klaar")) {
+          reset(badge);
+          return;
+        }
+        const steps = badge.dataset.steps.split("|").map(function (step) {
+          const split = step.lastIndexOf(":");
+          return { label: step.slice(0, split), seconds: Number(step.slice(split + 1)) };
+        });
+        let current = 0;
+        let left = steps[0].seconds;
+        const show = function () {
+          badge.textContent = steps[current].label + " " + fmt(left);
+        };
+        badge.classList.add("loopt");
+        show();
+        badge._timer = setInterval(function () {
+          left--;
+          if (left < 0) {
+            current++;
+            if (current >= steps.length) {
+              clearInterval(badge._timer);
+              badge._timer = null;
+              badge.classList.remove("loopt");
+              badge.classList.add("klaar");
+              badge.textContent = badge.dataset.end || "⏰ tijd!";
+              return;
+            }
+            left = steps[current].seconds;
+          }
+          show();
+        }, 1000);
+      }
+
+      function init() {
+        document.querySelectorAll(".werkvorm[data-steps]").forEach(function (badge) {
+          badge.dataset.label = badge.textContent;
+          badge.title = "Klik of druk op T om de klok te starten";
+          badge.addEventListener("click", function (event) {
+            event.stopPropagation();
+            toggle(badge);
+          });
+        });
+        if (window.Reveal && Reveal.addKeyBinding) {
+          Reveal.addKeyBinding({ keyCode: 84, key: "T", description: "Klok van deze werkvorm" }, function () {
+            const badge = Reveal.getCurrentSlide().querySelector(".werkvorm[data-steps]");
+            if (badge) {
+              toggle(badge);
+            }
+          });
+        }
+      }
+
+      if (document.readyState === "complete") {
+        init();
+      } else {
+        window.addEventListener("load", init);
+      }
+    })();
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Gekopieerd!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Gekopieerd!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
